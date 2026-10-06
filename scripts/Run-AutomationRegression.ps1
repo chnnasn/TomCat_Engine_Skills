@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)]
     [string]$EngineRoot,
     [switch]$SkipBuild,
-    [string]$Python = ""
+    [string]$Python = "",
+    [string]$Scenario = ""
 )
 $ErrorActionPreference = "Stop"
 $skillsRoot = Split-Path -Parent $PSScriptRoot
@@ -35,6 +36,8 @@ Copy-Item -LiteralPath (Join-Path $repositoryRoot "Samples\PhysicsPlayground\Pro
 $previousPort = $env:TOMCAT_AUTOMATION_PORT
 $previousToken = $env:TOMCAT_AUTOMATION_TOKEN
 $previousProject = $env:TOMCAT_PROJECT
+$previousWorkspace = $env:TOMCAT_AUTOMATION_WORKSPACE
+$previousEncoding = $env:PYTHONIOENCODING
 $editorProcess = $null
 try {
     $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
@@ -43,16 +46,44 @@ try {
     $listener.Stop()
     $env:TOMCAT_AUTOMATION_TOKEN = [guid]::NewGuid().ToString("N")
     $env:TOMCAT_PROJECT = Join-Path $testRoot "Project.tcproj"
+    $env:TOMCAT_AUTOMATION_WORKSPACE = $testRoot
+    $env:PYTHONIOENCODING = 'utf-8'
     $editor = Join-Path $repositoryRoot "Editor\bin\Release-windows-x86_64\TomCatInut\TomCatInut.exe"
     $editorProcess = Start-Process -FilePath $editor -ArgumentList ('"' + $env:TOMCAT_PROJECT + '"') `
         -WorkingDirectory (Split-Path -Parent $editor) -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $testRoot "editor.stdout.log") -RedirectStandardError (Join-Path $testRoot "editor.stderr.log")
-    & $Python (Join-Path $skillsRoot "tests\smoke_live.py")
+    if (-not $Scenario) { $Scenario = Join-Path $skillsRoot "tests\smoke_live.py" }
+    if ([IO.Path]::GetExtension($Scenario) -eq '.json') {
+        @'
+import sys, time
+from tomcat_skills.client import Client
+client = Client(timeout=2)
+deadline = time.monotonic() + 60
+while True:
+    result = client.call('editor_get_status')
+    if result.get('ok'):
+        break
+    if result['error']['code'] not in ('OUTCOME_UNKNOWN', 'PROJECT_MISMATCH') or time.monotonic() >= deadline:
+        sys.exit('Editor did not become ready; inspect editor.stdout.log and editor.stderr.log')
+    time.sleep(.25)
+'@ | & $Python -
+        if ($LASTEXITCODE -ne 0) { throw "Editor startup failed. Logs: $testRoot" }
+        & $Python -m tomcat_skills.scenario $Scenario --report (Join-Path $testRoot 'scenario-report.json')
+    } else {
+        & $Python $Scenario
+    }
     if ($LASTEXITCODE -ne 0) { throw "Automation regression failed. Logs: $testRoot" }
     Write-Host "Automation regression passed. Isolated project and logs: $testRoot"
 } finally {
-    if ($editorProcess -and -not $editorProcess.HasExited) { Stop-Process -Id $editorProcess.Id }
     $env:TOMCAT_AUTOMATION_PORT = $previousPort
     $env:TOMCAT_AUTOMATION_TOKEN = $previousToken
     $env:TOMCAT_PROJECT = $previousProject
+    $env:TOMCAT_AUTOMATION_WORKSPACE = $previousWorkspace
+    $env:PYTHONIOENCODING = $previousEncoding
+    if ($editorProcess) {
+        try {
+            if (-not $editorProcess.HasExited) { Stop-Process -InputObject $editorProcess }
+            if (-not $editorProcess.WaitForExit(10000)) { throw "Editor did not exit within 10 seconds." }
+        } finally { $editorProcess.Dispose() }
+    }
 }

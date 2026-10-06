@@ -1,17 +1,23 @@
 ---
 name: tomcat-runtime-ui
-description: 制作或调试 TomCat Canvas UI、滑条、滚动列表、单行输入框、层级主题和本地化。用于游戏运行时界面与 C# UI 逻辑，不用于修改编辑器自身界面。
+description: 制作或调试 TomCat Canvas UI、虚拟列表、单行输入框、层级主题和参数本地化。用于游戏运行时界面与 C# UI 逻辑，不用于修改编辑器自身界面。
 ---
 
 # TomCat Runtime UI
 
+## 原生自动化
+
+优先通过 `component_get_schema` 和组件工具创作 UI，复杂列表/事件配置使用 `scene_get_archive`/`scene_set_archive`。用 `runtime_start`、`runtime_get_ui`、`runtime_step` 和 `runtime_assert` 验证键鼠、滚轮、Unicode 文字；`runtime_capture` 返回游戏画面 PPM。布局中心与 pointer 都是左上角游戏像素坐标，避免使用桌面点击。
+
+原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+
+
 ## 依据与执行方式
 
-基于 TomCat v0.3.0 / `0a731be`。先按任务读取引擎根目录下的
+基于 TomCat v0.6.0 / `c6e415d3`。使用其他版本先核对实现；先按任务读取引擎根目录下的
 `docs/RUNTIME_UI_PRODUCT.zh-CN.md`、`Managed/TomCat.Managed/RuntimeUI.cs` 和
 `TomCat/src/TomCat/Scene/RuntimeUIComponentDescriptors.cpp`；以当前版本 C# 签名和属性描述为准。
-通过编辑器 UI 或项目 C# 源码实施。当前引擎 main 未接入 Automation API；只有连接支持该协议的 Editor 并查询 component_get_schema 后，才能用其实际返回的可写字段操作组件。
-ScriptAccessible 不等于 MCP 可写；不发明 UI 点击、输入模拟或本地化专用 MCP 工具。
+虚拟列表、IME、塑形和参数本地化另读 `docs/P1_PRODUCTION.md`、`Managed/TomCat.Managed/ComponentProxy.Generated.cs` 及 `Managed/TomCat.Managed/UIScrollView.Virtualization.cs`；旧 UI 产品文档没有覆盖这些新增能力。
 
 ## 构建与排查
 
@@ -29,8 +35,24 @@ canvas.GetComponent<UILocalization>().Locale = "zh-CN";
 float volume = volumeEntity.GetComponent<UISlider>().Value;
 ```
 
+## 虚拟列表与参数本地化
+
+大量数据使用 `UIScrollView.Virtualized=true`，设置 `VirtualItemCount`、`VirtualItemHeight`、`VirtualOverscan`。
+只创建覆盖视口及预取行的固定子实体池，用 `FirstVisibleIndex` 或 `TryGetItemIndex(poolSlot, out itemIndex)` 绑定对应数据；索引变化时刷新文字、图片与点击回调的数据，不为每项创建实体。
+当前只支持固定行高纵向列表，不假设支持可变行高测量；验证列表首尾、快速滚动、数据数量变化和旧回调不会指向之前的数据。
+
+`UILocalizedText.Parameters` 使用 YAML/JSON 映射，最多 64 个参数、64 KiB。`count` 选择 `key.zero/one/two/few/many/other`，缺分类尝试 `.other`、基础 key 与 FallbackLocale；`{name}` 做字符串插值，`{value:number}` 按实际采用的 locale 格式化数字。无效参数回退作者文本。
+例如 Table 中配置 `en: {coins.one: "{count:number} coin", coins.other: "{count:number} coins"}`，将 Key 设为 `coins`、Parameters 设为 `{count: 2}`。验证当前语言与回退语言的缺键、复数和数字格式。
+
+## 文字与输入法
+
+Windows 使用系统 ICU 处理字素边界、双向顺序、复数和数字格式；输入框按字素簇移动、删除及限制长度。
+HarfBuzz 处理 OpenType 塑形，字体必须覆盖对应文字；字素簇须由同一回退字体覆盖，连字内部光标按字素均分，尚未使用 GDEF caret 表。
+Windows IMM 将预编辑与提交分开，绘制预编辑下划线并按 viewport/framebuffer 缩放定位候选窗，失焦清除组合状态。
+不能把 Windows 行为推广到 Web：非 Windows 双向算法有简化回退，构建通过不证明完整 ICU/IME 支持。
+
 ## 验证与限制
 
 在 Game 视图验证 Tab/Shift+Tab 导航、射线阻挡、不同 DPI、中文/emoji 与字体回退，保存重载检查配置，停止 Play 后不要把运行时修改当作已保存。
-输入法支持提交后的文字，不含预编辑与候选窗定位；字符编辑按码点，不是字素簇。滚动列表未虚拟化，无触摸惯性；本地化无复数规则/参数格式化；主题不是独立资产。
-回归依据：`Tests/PhysicsRegression/src/RuntimeUIRegression.cpp` 的 `TestProductUIControls`。实机输入法行为需要单独验证。
+分别验证组合附标、阿拉伯/印度文字、混合方向光标及选择高亮；当前为水平灰度轮廓字形，无彩色 emoji、竖排或逐段语言/特性编辑。主题不是独立资产，滚动列表无触摸惯性。
+回归依据：`Tests/PhysicsRegression/src/RuntimeUIRegression.cpp` 和 `Tests/PhysicsRegression/src/PhysicsRegression.cpp`。真实中文/日文输入法、多显示器 DPI 与触摸键盘需单独实机验证，自动组合状态测试不能替代交互验收。

@@ -60,12 +60,12 @@ class Client:
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             raise AutomationError("OUTCOME_UNKNOWN", "Connection failed or response was incomplete. Do not repeat a write with a new request ID.") from exc
 
-    def status(self):
+    def status(self, allow_project_change=False):
         result = self._send("/health")
         if not result.get("ok"):
             raise AutomationError("HEALTH_FAILED", str(result.get("error")))
         data = result["data"]
-        if os.path.normcase(os.path.realpath(data["project"])) != os.path.normcase(os.path.realpath(self.project)):
+        if not allow_project_change and os.path.normcase(os.path.realpath(data["project"])) != os.path.normcase(os.path.realpath(self.project)):
             raise AutomationError("PROJECT_MISMATCH", "The connected Editor has a different project open.")
         if data["protocol_version"] != 1:
             raise AutomationError("VERSION_MISMATCH", "Unsupported automation protocol.")
@@ -100,7 +100,7 @@ class Client:
                     payload = self.requests[retry_id]
                     if payload["tool"] != name or payload["arguments"] != arguments:
                         raise AutomationError("REQUEST_ID_REUSED", "A retry must use the original tool and arguments.")
-                    self.status()  # verifies the original editor session still exists
+                    self.status(allow_project_change=name in {"project_create", "project_open"})
                 else:
                     status = self.status()["data"]
                     payload = {"tool": name, "arguments": arguments, "project": self.project}
@@ -116,6 +116,8 @@ class Client:
                     raise
                 if "request_id" in payload:
                     result["request_id"] = payload["request_id"]
+                if result.get("ok") and name in {"project_create", "project_open"}:
+                    self.project = result["data"]["project"]
                 return result
             except AutomationError as exc:
                 return exc.result()

@@ -18,6 +18,7 @@ mcp = ["mcp>=1.26,<2"]
 [project.scripts]
 tomcat-skills = "tomcat_skills.client:main"
 tomcat-mcp = "tomcat_skills.server:main"
+tomcat-test = "tomcat_skills.scenario:main"
 
 [project.urls]
 Repository = "https://github.com/chnnasn/TomCat_Engine_Skills"
@@ -36,3 +37,8 @@ where = ["src"]
 "share/tomcat-engine-skills/skills/tomcat-assets" = ["skills/tomcat-assets/SKILL.md"]
 "share/tomcat-engine-skills/skills/tomcat-animation" = ["skills/tomcat-animation/SKILL.md"]
 "share/tomcat-engine-skills/skills/tomcat-tilemap" = ["skills/tomcat-tilemap/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-scripting" = ["skills/tomcat-scripting/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-build" = ["skills/tomcat-build/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-save" = ["skills/tomcat-save/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-modules" = ["skills/tomcat-modules/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-testing" = ["skills/tomcat-testing/SKILL.md"]

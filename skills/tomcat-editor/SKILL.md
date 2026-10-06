@@ -24,11 +24,14 @@ Restart MCP after changing connection settings; verify project and session again
 
 ## Engine compatibility and feature routing
 
-TomCat v0.3.0 main at `0a731be` does not include the native Automation API.
-Installing this package or setting environment variables cannot enable it. Use
-live tools only with a compatible Editor build; if the API is absent, continue
-with source guidance or available Editor UI tools rather than retrying a missing
-service. Local `list` only lists client schemas, not live engine capabilities.
+The native Automation API merged in TomCat main `c6e415d3` (PR #27, v0.6.0).
+Build that revision or a compatible newer Editor. Earlier v0.6.0 release binaries
+may lack the service: the product version alone does not establish compatibility.
+Installing this client does not update or launch the Editor.
+Query `automation_get_capabilities` before workflow calls; source/CLI work remains
+available when a service is absent. Local `list` only lists client schemas, not live engine capabilities.
+The browser's `tomcat.web.v1` RPC is a separate protocol, not this HTTP backend.
+Do not translate browser transactions into desktop MCP calls without an adapter.
 
 For feature work, load the relevant module if installed; each module also works
 independently for its documented UI/source workflow:
@@ -42,9 +45,21 @@ independently for its documented UI/source workflow:
 | tomcat-assets | Asset Inspector, import settings and Sprite Atlas |
 | tomcat-animation | Sprite clips and Animator controllers |
 | tomcat-tilemap | Grid, Tile Palette and tile authoring |
+| tomcat-scripting | C# dependencies, compilation and stopped-state reload |
+| tomcat-build | Cook, Windows Player publishing and format compatibility |
+| tomcat-save | Runtime save slots, backup recovery and game data versions |
+| tomcat-modules | Native SDK, module ABI and DLL publishing |
 
-These modules do not add MCP endpoints. Registered/script-accessible components
-are not proof of writable MCP properties; query the connected Editor schema.
+The workflow catalog adds native project, asset, script, build and specialist
+operations. Module-provider components may have different write support; query
+the connected Editor schema. See tomcat-testing for deterministic input scenarios.
+
+The v0.6.0 engine accepts current formats only: Project v4, Scene v11, Prefab v1
+and TCPAK v8; registered component schema versions must match their descriptors.
+Project/scene migration tools and CLI `--migrate` were removed. Inspect current
+`TomCat/src/TomCat/Core/Version.h` and `PROJECT_SYSTEM.md` in the engine checkout
+for all format requirements; do not repair incompatible data by changing only
+version fields. Native module ABI 2 also requires rebuilding older modules.
 
 ## Discover and inspect
 
@@ -86,8 +101,8 @@ After writes, read back the affected entities. A returned success is not evidenc
 that the intended visual or runtime behavior is correct. For physics authoring
 and validation, read [physics2d.md](references/physics2d.md).
 
-`scene_save` saves only to an existing scene path. An untitled scene needs one
-Editor Save As. `history_undo` also includes manual edits, so inspect state before
+`scene_save` saves to an existing path; `scene_save_as` assigns a new Assets-relative
+.tomcat path without a file dialog. `history_undo` also includes manual edits, so inspect state before
 using it to recover from an AI mistake.
 
 ## Failures and retries
@@ -102,8 +117,11 @@ using it to recover from an AI mistake.
   plan; cached calls belong to the old session.
 - Read errors and actual property schemas before correcting rejected parameters.
 
-V1 supports 18 tools: scene/entity inspection, registered component authoring,
-hierarchy changes, Play/Pause/Step/Stop, Console, existing-path Save and Undo/Redo.
-It does not expose screenshots, asset import, script editing, builds, batch
-transactions or arbitrary code execution through MCP. Ordinary source-code work
-and the existing build CLI remain separate workflows.
+The workflow service keeps protocol envelope version 1 and advertises its actual
+tools through `automation_get_capabilities`. The client includes 72 tools; older
+services can expose fewer. `project_create`/`project_open` rebind the same client
+on success. Explicit `project: ""` connects to an Editor without an open project.
+Creation/open paths are relative to the launch-time TOMCAT_AUTOMATION_WORKSPACE.
+`script_compile` is asynchronous; poll current/building before Play or Build.
+`runtime_start` enables isolated input and save paths; ordinary editor_play keeps
+the normal interactive behavior. Build/capture/artifact writes are not scene undo.

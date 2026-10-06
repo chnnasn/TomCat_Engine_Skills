@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "steps": [
+    {"tool": "automation_get_capabilities"},
+    {"tool": "script_compile"},
+    {"tool": "script_get_status", "wait_until": {"path": "current", "equals": true}},
+    {"tool": "script_get_status", "wait_until": {"path": "building", "equals": false}},
+    {"tool": "runtime_start", "arguments": {"width": 640, "height": 360}},
+    {"tool": "runtime_step", "arguments": {"frames": 2, "events": [{"type": "key", "code": 68, "action": "press"}]}},
+    {"tool": "runtime_get_input", "wait_until": {"path": "keys_held", "equals": [68]}, "timeout_seconds": 1},
+    {"tool": "runtime_get_input", "wait_until": {"path": "keys_pressed", "equals": []}, "timeout_seconds": 1},
+    {"tool": "runtime_step", "arguments": {"events": [{"type": "key", "code": 68, "action": "release"}, {"type": "text", "text": "自动化😀"}, {"type": "pointer", "x": 100, "y": 80}, {"type": "scroll", "x": 0, "y": 1}]}},
+    {"tool": "runtime_get_input", "wait_until": {"path": "keys_held", "equals": []}, "timeout_seconds": 1},
+    {"tool": "runtime_get_input", "wait_until": {"path": "keys_released", "equals": [68]}, "timeout_seconds": 1},
+    {"tool": "runtime_get_input", "wait_until": {"path": "text", "equals": "自动化😀"}, "timeout_seconds": 1},
+    {"tool": "runtime_step", "arguments": {"frames": 1}},
+    {"tool": "runtime_get_input", "wait_until": {"path": "text", "equals": ""}, "timeout_seconds": 1},
+    {"tool": "runtime_get_ui"},
+    {"tool": "runtime_capture", "save_as": "capture"},
+    {"tool": "editor_stop"},
+    {"tool": "editor_get_status", "wait_until": {"path": "state", "equals": "edit"}, "timeout_seconds": 1}
+  ]
+}

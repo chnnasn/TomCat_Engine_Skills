@@ -10,23 +10,36 @@ TomCat 编辑器的独立 **Python 客户端、MCP 服务与模块化 Agent Skil
     └── Python → Client ────────┴→ 编辑器本地 HTTP → 主线程 → 场景操作
 ```
 
-## 新增功能 Skill（引擎 v0.3.0）
+## 模块化 Skill（引擎 v0.6.0）
 
-已按引擎 main `0a731be`（2026-09-20）核对，现有自动化 Skill 之外新增 7 个可独立安装的模块：
+已按引擎 main `c6e415d3357261c7f5a48d3221aefa6ac1212654`（v0.6.0，2026-10-06 合并 PR #27）核对。
+本次在原有 8 个 Skill 上更新操作依据，并增加脚本、构建、存档、原生模块，并提供原生测试，共 13 个可独立安装的模块：
 
 | Skill | 使用场景 | 执行方式 |
 | --- | --- | --- |
-| [tomcat-prefab](skills/tomcat-prefab/SKILL.md) | 关联模板、逐属性覆盖、嵌套、变体 | Editor UI / 源码指导 |
-| [tomcat-runtime-ui](skills/tomcat-runtime-ui/SKILL.md) | 滑条、滚动、输入、主题、本地化 | Editor UI / C# 开发 |
-| [tomcat-scene-streaming](skills/tomcat-scene-streaming/SKILL.md) | 异步激活、叠加、卸载、持久对象 | C# 开发 / Runtime Scenes |
-| [tomcat-profiler](skills/tomcat-profiler/SKILL.md) | CPU/GPU、资源内存、外部断点 | Editor UI / trace 分析 |
-| [tomcat-assets](skills/tomcat-assets/SKILL.md) | 资源 Inspector、导入、Atlas | Editor UI / 源码指导 |
-| [tomcat-animation](skills/tomcat-animation/SKILL.md) | Clip、Controller、参数与过渡 | Editor UI / 源码指导 |
-| [tomcat-tilemap](skills/tomcat-tilemap/SKILL.md) | Grid、Palette、地图绘制 | Editor UI / 源码指导 |
+| [tomcat-editor](skills/tomcat-editor/SKILL.md) | 场景检查、组件编辑、运行控制、撤销 | MCP / Python，需兼容的 Automation Editor |
+| [tomcat-prefab](skills/tomcat-prefab/SKILL.md) | 关联模板、逐属性覆盖、嵌套、变体 | 原生自动化 / codec 文档 |
+| [tomcat-runtime-ui](skills/tomcat-runtime-ui/SKILL.md) | 虚拟列表、IME、字素编辑、参数本地化 | 原生自动化 / C# |
+| [tomcat-scene-streaming](skills/tomcat-scene-streaming/SKILL.md) | 分帧加载与激活、叠加、卸载、持久对象 | SceneManager 自动化 / C# |
+| [tomcat-profiler](skills/tomcat-profiler/SKILL.md) | CPU/GPU、面板缓存、资源内存、外部断点 | 原生采样 / trace 分析 |
+| [tomcat-assets](skills/tomcat-assets/SKILL.md) | 资源拖入、纹理/音频导入、Atlas | 原生自动化 / codec 文档 |
+| [tomcat-animation](skills/tomcat-animation/SKILL.md) | Clip、Controller、参数与过渡 | 原生自动化 / codec 文档 |
+| [tomcat-tilemap](skills/tomcat-tilemap/SKILL.md) | Grid、Palette、地图绘制 | 原生自动化 / codec 文档 |
+| [tomcat-scripting](skills/tomcat-scripting/SKILL.md) | C# 依赖、编译诊断、停止后重载 | 异步编译 / 挂载接口 |
+| [tomcat-build](skills/tomcat-build/SKILL.md) | Cook、Player 发布、构建配置与格式检查 | 构建接口 / CLI |
+| [tomcat-save](skills/tomcat-save/SKILL.md) | 游戏存档、原子写入、备份恢复、业务版本 | 隔离存档接口 / C# |
+| [tomcat-testing](skills/tomcat-testing/SKILL.md) | 固定帧输入、UI、断言、完整闭环 | 原生工具 / tomcat-test JSON 场景 |
+| [tomcat-modules](skills/tomcat-modules/SKILL.md) | 原生 SDK、模块注册、ABI 与 DLL 发布 | C++ 开发 / CLI |
 
-**该引擎 main 基线不含原生 Automation API。** 新 Skill 可指导 Agent 编写项目代码、分析源码，或通过可用 UI 工具操作编辑器；它们没有新增 MCP 执行接口。MCP 仍为 18 个工具，需要另行提供已集成 Automation API 的 Editor。仅安装本包不会给 main 增加 HTTP 服务，`list` 输出也不证明 Editor 支持这些工具。
+**[上游 PR #27](https://github.com/chnnasn/TomCat_Engine/pull/27) 已合并，main 原生服务支持本客户端的 72 个工具。** 使用 `c6e415d3` 或兼容更新版本构建的 Editor。旧版 v0.6.0 发布包可能不含服务，使用前查询 `automation_get_capabilities`，不能仅凭版本号或本地 `list` 推断引擎能力。
 
-每个 Skill 标明引擎源码相对路径、操作步骤、验证方式和功能限制。使用其他版本时重新核对对应实现；引擎源码根目录与游戏项目根目录应分别识别。没有源码或 UI 操作能力时，Agent 应说明缺少的执行依据，不声称已操作编辑器。
+结构化接口覆盖创建/打开项目、场景/组件/Prefab/Tilemap 创作、资源管理、异步 C# 编译、脚本挂载、固定帧输入测试、UI 查询、画面捕获、存档、性能采样、场景流式加载和 Player 构建。AI 通过 MCP/Python 与源码/构建工具即可完成流程，不需要 Computer Use。原生 DLL 编译、外部调试器与素材生成仍由各自工具负责。
+
+Web Editor 的 `tomcat.web.v1` RPC 是独立协议，不能直接连接本 Python HTTP 客户端。Windows ICU/IME、Web 浏览器宿主与移动纹理产物的支持范围也不能互相替代，各 Skill 按实际平台说明限制。
+
+v0.6.0 仅支持当前格式：Project v4、ProjectSettings v2、BuildSettings/PlayerSettings v1、Scene v11、Prefab v1、TCPAK v8、Save v1；注册组件版本必须与描述符一致。项目/场景迁移器及 CLI `--migrate` 已删除，不自动升级旧输入。原生模块 ABI 为 2，旧模块需按当前 SDK 重编译。版本真源为上游 [Version.h](https://github.com/chnnasn/TomCat_Engine/blob/c6e415d3357261c7f5a48d3221aefa6ac1212654/TomCat/src/TomCat/Core/Version.h)，详细格式规则见 [PROJECT_SYSTEM.md](https://github.com/chnnasn/TomCat_Engine/blob/c6e415d3357261c7f5a48d3221aefa6ac1212654/PROJECT_SYSTEM.md)。
+
+每个 Skill 标明引擎源码相对路径、操作步骤、验证方式和功能限制。使用其他版本时重新核对对应实现；引擎源码根目录与游戏项目根目录应分别识别。缺少相应接口或工具链时，应说明未执行的部分。
 
 ## 仓库边界
 
@@ -127,7 +140,7 @@ schema = editor.call("component_get_schema")
 entities = editor.call("scene_get_tree", {"limit": 20})
 ```
 
-从 `skills/` 选择需要的模块，将各个 `tomcat-*` 完整目录复制到 Agent 支持的技能目录，可一次安装全部 8 个；不要只复制 SKILL.md。
+从 `skills/` 选择需要的模块，将各个 `tomcat-*` 完整目录复制到 Agent 支持的技能目录，可一次安装全部 13 个；不要只复制 SKILL.md。
 [tomcat-editor](skills/tomcat-editor/SKILL.md) 优先使用 MCP 工具；没有 MCP 时，其 `scripts/tomcat.py`
 可通过**已安装本包的 Python**执行。无需旧版的 `TOMCAT_AUTOMATION_HOME`。
 
@@ -137,17 +150,16 @@ wheel 安装也会把 Skill 文件放入 Python 环境下的
 
 ## 能力与兼容范围
 
-V1 提供 **18 个工具**：状态、实体树、组件 Schema、实体属性、Console 日志，
-实体创建/删除/换父级，组件添加/移除/属性修改，Play/Pause/Step/Stop，
-已有路径的场景保存，以及 Undo/Redo。
+客户端提供 **72 个工具**，涵盖项目、场景、资源、脚本、运行时测试、各专项和构建。
+协议 envelope 保持 v1；实际可执行列表以 `automation_get_capabilities` 为准。
 
 64 位 ID 用十进制字符串传输。编辑操作由引擎校验、在场景副本中执行，再发布到主线程
 并接入撤销；停止运行会恢复编辑状态。协议通过 `protocol_version=1` 检查兼容性，
 组件名称、ID 与可写字段以连接中的 Editor 返回的 Schema 为准。
 
-MCP 目前不提供截图、资源导入、脚本编辑、构建任务或批量事务；本仓库不内置独立 Agent。
-新增 Skill 中的源码开发和 UI 操作依赖外部 Agent 已有能力。
-未保存过的场景需要先在 Editor 中执行一次 Save As。
+`runtime_capture` 返回原生游戏画面文件，资源、脚本和构建均有原生接口。
+多次工具调用不构成一个事务；本仓库不内置独立 Agent。
+未保存过的场景使用 `scene_save_as`，无需文件对话框。
 详细请求约定、错误与重试语义见 [协议说明](docs/protocol.md)。
 
 ## 测试
@@ -159,7 +171,7 @@ MCP 目前不提供截图、资源导入、脚本编辑、构建任务或批量�
 ```
 
 真实编辑器与 MCP 集成测试需指定已包含原生 Automation API 的引擎检出，目录无需相邻。
-上述 v0.3.0 main 基线不能直接运行此回归；先确认 Editor 已集成协议，再执行：
+上述已合并 main 基线已包含协议；使用该版本或兼容更新版本构建的 Editor，再执行：
 
 ```powershell
 & scripts/Run-AutomationRegression.ps1 -EngineRoot E:/Github/TomCat_Engine
@@ -174,9 +186,28 @@ MCP 目前不提供截图、资源导入、脚本编辑、构建任务或批量�
 
 ```text
 src/tomcat_skills/       Python 包、CLI 与 MCP 服务
-skills/tomcat-*/         8 个可独立复制安装的 Agent Skills
+skills/tomcat-*/         13 个可独立复制安装的 Agent Skills
 tests/                  客户端与真实 Editor 测试
 scripts/                跨仓库回归入口
 docs/                   协议与行为约定
 pyproject.toml          包元数据、依赖和命令入口
 ```
+
+## 自动化闭环与 JSON 测试
+
+编辑器启动前设置 `TOMCAT_AUTOMATION_WORKSPACE` 作为项目创建/打开的相对路径根目录。
+没有打开项目时，客户端配置显式使用 `"project": ""`；`project_create` 成功后同一 Client 自动绑定新项目。
+
+推荐顺序：能力查询 → project_create → 组件/资产创作 → script_compile → 等待 current=true 且 building=false → script_attach → scene_save_as → build_set_scenes → runtime_start → runtime_step/runtime_assert → editor_stop → scene_save → build_player → 验证构建包。
+
+`tomcat-test scenario.json --report result.json` 执行版本化场景，支持结果引用、只读条件轮询和预期错误断言，失败返回非零，不自动重试写操作。事件、坐标、隔离存档和可重复性边界见 [tomcat-testing](skills/tomcat-testing/SKILL.md)。
+
+可直接用独立临时项目运行[内置输入示例](examples/input-smoke.json)，验证按键持续/释放、边沿清除、Unicode 文本和画面捕获：
+
+```powershell
+& scripts/Run-AutomationRegression.ps1 -EngineRoot E:/Github/TomCat_Engine -SkipBuild -Scenario examples/input-smoke.json
+```
+
+JSON 报告保存在输出的临时目录 `scenario-report.json`。`-Scenario` 支持 JSON 或 Python 测试脚本；省略时运行默认 MCP 联调。直接用 `tomcat-test` 连接现有 Editor 时，先准备已保存且列入 Build Settings 的场景，并确认处于 Edit 状态。
+
+上游独立回归入口为 `Scripts/Run-AutomationRegression.ps1`，覆盖从空编辑器创建项目到验证 Player 包；本仓库 `scripts/Run-AutomationRegression.ps1` 另验证 Python/MCP 适配层。所有测试都使用独立临时项目。

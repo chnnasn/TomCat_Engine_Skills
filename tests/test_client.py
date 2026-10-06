@@ -77,6 +77,34 @@ class ClientTests(unittest.TestCase):
             client._send("/call", {"value": float("nan")})
         self.assertEqual(caught.exception.code, "INVALID_ARGUMENT")
 
+    def test_project_switch_lost_reply_can_recover_without_repeating_creation(self):
+        class SwitchingEditor(SimulatedEditor):
+            def __init__(self):
+                super().__init__()
+                self.actual_project = self.project
+                self.new_project = str(Path(__file__).with_name('Created.tcproj').resolve())
+                self.executions = 0
+
+            def _send(self, path, payload=None):
+                if path == '/health':
+                    return {'ok': True, 'data': {'project': self.actual_project, 'session_id': self.session_value,
+                        'scene_version': '1:2', 'protocol_version': 1}}
+                self.writes.append(json.dumps(payload, sort_keys=True))
+                if self.executions == 0:
+                    self.executions += 1
+                    self.actual_project = self.new_project
+                    raise AutomationError('OUTCOME_UNKNOWN', 'lost project switch reply')
+                return {'ok': True, 'data': {'project': self.new_project}}
+
+        client = SwitchingEditor()
+        args = {'path': 'Created/Project.tcproj', 'name': 'Created'}
+        failed = client.call('project_create', args)
+        recovered = client.call('project_create', {**args, 'request_id': failed['error']['request_id']})
+        self.assertTrue(recovered['ok'])
+        self.assertEqual(client.writes[0], client.writes[1])
+        self.assertEqual(client.project, client.new_project)
+        self.assertEqual(client.executions, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,13 +5,19 @@ description: 制作或调试 TomCat Sprite Animation Clip 和 Animator Controlle
 
 # TomCat Sprite Animation
 
+## 原生自动化
+
+Clip/Controller 可用 `asset_write_text` 写 canonical codec 文档，再 `asset_validate`；组件属性从 schema 查询，复杂内嵌图可读改 `scene_get_archive`/`scene_set_archive`。`runtime_animator` 驱动参数、Trigger、播放/停止并读运行状态，配合固定帧断言。
+
+原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+
+
 ## 依据与能力
 
-基于 TomCat v0.3.0 / `0a731be`。按需读取引擎根目录：
-`Editor/TomCatInut/src/panels/SceneHierarchyPanel.cpp`（DrawAnimatorControllerAssetEditor、动画预览和图编辑），
+基于 TomCat v0.6.0 / `c6e415d3`。使用其他版本先核对实现；按需读取引擎根目录：
+`Editor/TomCatInut/src/panels/SceneAuthoringEditorsPanel.cpp`（DrawAnimatorControllerAssetEditor、动画预览和图编辑），
 `Editor/TomCatInut/src/panels/ContentBrowserPanel.cpp`（资源创建），
 `TomCat/src/TomCat/Scene/SpriteAnimation.h` 和 `TomCat/src/TomCat/Scene/SpriteAnimatorAuthoring.h`（数据与命名规则）。
-通过 Editor 界面或基于实际 codec 的源码工作实施。MCP V1 没有 Clip、Controller 或状态图编辑工具；复杂数组/图结构不能假设可用 component_set 写入。
 
 ## 工作流
 

@@ -43,7 +43,7 @@ and serialize history before publishing; each changed scene operation becomes on
 undo entry. Multiple tool calls do not form an atomic transaction.
 
 Authoring writes require Edit mode. Active undo transactions and pending
-destructive/recovery/migration dialogs block writes. Transform writes preserve
+destructive/recovery dialogs block writes. Transform writes preserve
 world/local hierarchy semantics; rotation units are radians.
 
 The client obtains a fresh health result before a new request. To protect a plan
@@ -51,8 +51,45 @@ based on an earlier inspection, pass that inspection's `scene_version` explicitl
 `SCENE_CHANGED` requires rereading and reconsidering the operation.
 
 `editor_step` completes one fixed 1/60 second step in Pause mode and renders to
-the Game framebuffer. Stop restores the authoring scene. Save requires an
-existing scene path. Undo can also undo manual edits.
+the Game framebuffer. Stop restores the authoring scene. `scene_save_as` assigns
+a new scene path. Undo can also undo manual edits. Asset/project settings and
+build outputs are not scene undo operations; Prefab Apply shares the Inspector's
+file-and-scene history handling.
+
+## Workflow extension
+
+`automation_get_capabilities` advertises supported tool names and workflow version.
+The envelope remains version 1. Current client catalog: 72 tools. The native
+service merged into main at c6e415d3 (PR #27, v0.6.0). Build that revision or a
+compatible newer Editor; older v0.6.0 release binaries may lack the service.
+
+Project creation/open requires `TOMCAT_AUTOMATION_WORKSPACE` at Editor launch.
+Their `path` is workspace-relative and cannot traverse outside it. A new Editor
+may have no project: explicitly configure `project: ""` to bind to that state.
+A successful `project_create`/`project_open` rebinds the same client to its returned
+absolute project path. Old writes remain tied to their original project/session.
+
+Asset paths are relative to Assets. Existing source replacement requires exact
+`expected_text`; the scene version is not a substitute for this file precondition.
+`script_compile` is asynchronous. Poll `script_get_status` for current=true and
+building=false, then attach scripts or start Play. `build_player` uses the normal
+native pipeline synchronously; a build exceeding the transport deadline may
+complete later, so recover with the original request ID rather than rebuild.
+
+`runtime_start` starts paused before the first fixed step and isolates gameplay
+input, clipboard and game-data paths. `runtime_step` validates its complete event
+batch before advancing; frames are 1/60 second, 1..600 per call. Events apply in
+order on the first frame, held states persist, edges/text/scroll do not repeat.
+Pointer and UI center coordinates use top-left game framebuffer pixels.
+The engine's script, physics and UI paths consume the same injected snapshot.
+Fixed steps do not promise deterministic external IO, random seeds or wall clocks.
+
+`runtime_assert` compares a registered property, with optional float/vector
+tolerance. `runtime_capture` renders without advancing and returns a PPM path.
+`save_*` tools are available only in the isolated runtime; `save_read` is a write
+for retry/precondition purposes because it can heal the primary from a backup.
+Scene streaming uses real async IO and native activation budgets; advance test
+frames while polling state with a deadline rather than assuming a fixed count.
 
 ## Retry lifecycle
 

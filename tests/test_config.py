@@ -29,6 +29,10 @@ class ConnectionConfigTests(unittest.TestCase):
     def write_config(self, values):
         self.config.write_text(json.dumps(values), encoding="utf-8")
 
+    def test_explicit_empty_project_bootstraps_an_empty_editor(self):
+        self.write_config({**self.values, 'project': ''})
+        self.assertEqual(Client().project, '')
+
     def test_default_file_is_independent_of_working_directory(self):
         client = Client()
         self.assertEqual(client.project, str((self.home / "game/Project.tcproj").resolve()))
@@ -70,7 +74,7 @@ class ConnectionConfigTests(unittest.TestCase):
         for invalid in [[], dict(self.values, unknown="secret"),
                         dict(self.values, port=0), dict(self.values, port=True),
                         dict(self.values, port=1.2), dict(self.values, port="bad"),
-                        dict(self.values, token="short"), dict(self.values, project="")]:
+                        dict(self.values, token="short"), dict(self.values, project="   ")]:
             with self.subTest(config_type=type(invalid).__name__):
                 self.write_config(invalid)
                 with self.assertRaises(ValueError) as caught:

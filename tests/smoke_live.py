@@ -25,7 +25,7 @@ def main():
 
     def call(tool_name, **arguments):
         result = client.call(tool_name, arguments)
-        assert result.get("ok"), (tool_name, result)
+        assert result.get("ok"), (tool_name, result, client.call("console_get_entries"))
         return result["data"]
 
     def fails(tool_name, code, **arguments):
@@ -95,6 +95,11 @@ def main():
     add(ground, "BoxCollider2D")
     call("scene_save")
     assert not call("editor_get_status")["dirty"]
+    call("script_compile")
+    deadline = time.monotonic() + 120
+    while not call("script_get_status")["current"]:
+        assert time.monotonic() < deadline, call("console_get_entries")
+        time.sleep(0.25)
     call("editor_play")
     call("editor_pause")
     fails("entity_create", "EDIT_MODE_REQUIRED", name="runtime edit")
@@ -125,7 +130,8 @@ async def mcp_smoke(entity_id):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = await session.list_tools()
-            assert len(tools.tools) == 18
+            from tomcat_skills.tools import BY_NAME
+            assert {tool.name for tool in tools.tools} == set(BY_NAME)
             result = await session.call_tool("entity_get", {"entity_id": entity_id})
             assert not result.isError, result
             assert json.loads(result.content[0].text)["data"]["id"] == entity_id
