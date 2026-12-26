@@ -9,12 +9,12 @@ description: 实现或排查 TomCat 游戏存档槽、读写状态、备份恢�
 
 `runtime_start` 将游戏数据隔离到 Library/Automation/<session>。`save_write`、`save_read`、`save_list`、`save_delete` 走原生存档容器；读取返回 hex 字节，可能恢复备份。普通 editor_play 仍使用真实游戏数据路径，测试应选择隔离入口。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。存档版本与 TCPAK v9 独立。runtime_start 的隔离存档不等同于用户 Player 的实际存档目录。
 
 
 ## 依据与执行范围
 
-基于 TomCat v0.6.0 / `c6e415d3`。先识别游戏项目；使用其他版本先核对引擎内 `Managed/TomCat.Managed/SaveData.cs`、`TomCat/src/TomCat/Save/SaveDataStore.cpp` 和 `PROJECT_SYSTEM.md`。
+基于 TomCat v1.0.0。先识别游戏项目；使用其他版本先核对引擎内 `Managed/TomCat.Managed/SaveData.cs`、`TomCat/src/TomCat/Save/SaveDataStore.cpp` 和 `PROJECT_SYSTEM.md`。
 通过游戏 C# 与运行验证实施。MCP V1 的 scene_save 保存创作场景，不是游戏存档接口；没有 Play/Player 环境时只交付实现与待验证项。
 
 ## 数据与调用

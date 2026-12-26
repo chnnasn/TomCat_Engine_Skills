@@ -9,13 +9,13 @@ description: 处理 TomCat 关联 Prefab、实例覆盖、逐属性 Apply/Revert
 
 优先查询 `automation_get_capabilities`。用 `prefab_save`、`prefab_instantiate`、`prefab_get_overrides`、`prefab_update` 和 `prefab_action` 完成创建、实例化、覆盖检查、更新、Apply/Revert、Unpack；共享 Inspector 的原生文件/场景撤销逻辑。嵌套/变体使用引擎 canonical archive 与源格式校验，不用 component_set 模拟合并。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。component_configure 一次只修改一个实体的一个组件。修改后通过 prefab_get_overrides 检查属性覆盖，确认目标再应用。
 
 
 ## 使用范围与依据
 
-基于 TomCat v0.6.0，源码基线 `c6e415d3`。以下路径相对用户的引擎源码根目录；使用不同版本时先核对实现。
-读取 `docs/PREFAB_WORKFLOW.zh-CN.md` 了解合并语义，再读取 `docs/EDITOR_UX_REWORK.md` 和
+基于 TomCat v1.0.0。以下路径相对用户的引擎源码根目录；使用不同版本时先核对实现。
+读取 `docs/PREFAB_WORKFLOW.zh-CN.md` 了解合并语义，再读取 `docs/EDITOR_PANEL_INTERACTIONS.zh-CN.md` 和
 `Editor/TomCatInut/src/panels/SceneInspectorPanel.cpp` 中 `Apply property` / `Revert property`。
 旧 Prefab 文档所说“尚无逐字段面板”已被后续 Inspector 实现更新。
 

@@ -9,12 +9,12 @@ description: 编辑或排查 TomCat Tilemap2D、Grid 与 Tile Palette，进行�
 
 使用组件工具建立 Grid/Tilemap，`tilemap_set_cells` 批量绘制/擦除并产生一个撤销记录。Palette 使用文本资产接口与实际 codec；复杂配置通过场景 archive 校验发布。`runtime_capture` 可验证布局与渲染，无需桌面绘制。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。多网格布局下先核对目标 Grid 与 Tilemap 实体，tilemap_set_cells 使用格坐标。通过 entity_get 或场景归档回读，避免将调色板选择当作绘制目标。
 
 
 ## 依据与执行范围
 
-基于 TomCat v0.6.0 / `c6e415d3`。使用其他版本先核对实现；引擎根目录下
+基于 TomCat v1.0.0。使用其他版本先核对实现；引擎根目录下
 `Editor/TomCatInut/src/panels/SceneAuthoringEditorsPanel.cpp` 的 Tile Palette、
 `Editor/TomCatInut/src/panels/SceneInspectorPanel.cpp` 的 Tilemap2D Inspector 和 Grid 布局，
 以及 `Editor/TomCatInut/src/panels/ContentBrowserPanel.cpp` 的 TilePalette 资源创建是入口。

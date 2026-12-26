@@ -1,6 +1,6 @@
 ---
 name: tomcat-editor
-description: Drive the TomCat 2D Editor through its local automation API or MCP tools to inspect scenes, create entities, edit registered components, control Play, and read diagnostics. Use when asked to operate a running TomCat project; conceptual engine questions do not require a connection.
+description: Drive the TomCat desktop Editor through its local automation API or MCP tools to inspect scenes, create entities, edit registered components, control Play, and read diagnostics. Use when asked to operate a running TomCat project; conceptual engine questions do not require a connection.
 ---
 
 # TomCat Editor automation
@@ -24,9 +24,19 @@ Restart MCP after changing connection settings; verify project and session again
 
 ## Engine compatibility and feature routing
 
-The native Automation API merged in TomCat main `c6e415d3` (PR #27, v0.6.0).
-Build that revision or a compatible newer Editor. Earlier v0.6.0 release binaries
-may lack the service: the product version alone does not establish compatibility.
+The original v1.0.0 tag provides 72 tools. Legacy v1 extended builds expose 85 tools.
+The Native Automation Framework (workflow v2) provides **205 native tools** across all
+15 engine subsystems plus dynamic discovery, unified reflection, transactions, async jobs,
+viewport visual feedback, and auto-diagnostics:
+- **Dynamic discovery**: `engine_get_info`, `capability_list`, `tool_search`, `tool_get_schema`, `operation_execute`, `operation_validate`, `operation_preview`.
+- **Unified component reflection**: `component_list`, `component_describe`, and stable component-name support (`component: "TomCat.Rigidbody3D"`) on `component_configure`, `component_add`, `component_remove`, `component_set`.
+- **Transactions & atomic batch**: `transaction_begin`, `transaction_commit`, `transaction_rollback`, `batch_execute` (supports `$step_id.id` and `$prev.id` references with one undo entry).
+- **Async jobs**: `job_list`, `job_get_status`, `job_get_progress`, `job_get_result`, `job_cancel`, `job_get_logs`.
+- **Viewport & visual feedback**: `viewport_capture`, `viewport_capture_depth`, `viewport_capture_normals`, `viewport_focus_entity`, `viewport_set_camera`, `viewport_pick_entity`, `viewport_get_visibility`, plus `editor_select_entities`, `editor_get_selection`, `editor_set_visibility`, `editor_set_gizmo`, `editor_align_entities`, `editor_get_panels`, `editor_set_panel`.
+- **Auto-diagnostics**: `project_validate`, `scene_validate`, `asset_find_missing`, `asset_find_references`, `script_get_diagnostics`, `physics_validate`, `navigation_validate`, `rendering_validate`, `performance_analyze`.
+Check project_open_pending and project_open_error after asynchronous project_open.
+Read component_get_schema for asset_types and writable properties. When available,
+component_configure applies stable property names in one undoable edit.
 Installing this client does not update or launch the Editor.
 Query `automation_get_capabilities` before workflow calls; source/CLI work remains
 available when a service is absent. Local `list` only lists client schemas, not live engine capabilities.
@@ -49,13 +59,30 @@ independently for its documented UI/source workflow:
 | tomcat-build | Cook, Windows Player publishing and format compatibility |
 | tomcat-save | Runtime save slots, backup recovery and game data versions |
 | tomcat-modules | Native SDK, module ABI and DLL publishing |
+| tomcat-testing | Deterministic Play regressions |
+| tomcat-animation-3d | 骨骼动画与蒙太奇 |
+| tomcat-timeline | 时间轴和过场 |
+| tomcat-terrain | 地形与碰撞 |
+| tomcat-open-world | 开放世界与植被 |
+| tomcat-navigation | 导航和跨区路径 |
+| tomcat-ai | 行为树与决策 |
+| tomcat-input | 玩家输入与设备 |
+| tomcat-physics3d | 3D 物理与射线 |
+| tomcat-vfx | 粒子图与特效 |
+| tomcat-shader-graph | 着色器节点图 |
+| tomcat-rendering | 渲染后端与性能 |
+| tomcat-audio | 声音图与事件 |
+| tomcat-spline | 样条与跟随 |
+| tomcat-data-assets | 数据资产 |
+| tomcat-gameplay | 游戏玩法联调 |
+| tomcat-web | 浏览器与 WebAssembly |
 
 The workflow catalog adds native project, asset, script, build and specialist
 operations. Module-provider components may have different write support; query
 the connected Editor schema. See tomcat-testing for deterministic input scenarios.
 
-The v0.6.0 engine accepts current formats only: Project v4, Scene v11, Prefab v1
-and TCPAK v8; registered component schema versions must match their descriptors.
+The v1.0.0 engine accepts current formats only: Project v4, Scene v11, Prefab v1
+and TCPAK v9; registered component schema versions must match their descriptors.
 Project/scene migration tools and CLI `--migrate` were removed. Inspect current
 `TomCat/src/TomCat/Core/Version.h` and `PROJECT_SYSTEM.md` in the engine checkout
 for all format requirements; do not repair incompatible data by changing only
@@ -118,7 +145,7 @@ using it to recover from an AI mistake.
 - Read errors and actual property schemas before correcting rejected parameters.
 
 The workflow service keeps protocol envelope version 1 and advertises its actual
-tools through `automation_get_capabilities`. The client includes 72 tools; older
+tools through `automation_get_capabilities`. The client includes 85 tools; older
 services can expose fewer. `project_create`/`project_open` rebind the same client
 on success. Explicit `project: ""` connects to an Editor without an open project.
 Creation/open paths are relative to the launch-time TOMCAT_AUTOMATION_WORKSPACE.

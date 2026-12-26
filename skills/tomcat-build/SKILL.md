@@ -9,12 +9,12 @@ description: 执行或诊断 TomCat 资源 Cook、Windows 独立 Player 构建�
 
 使用 `project_create`/`project_open`、`scene_save_as`、`build_set_scenes`、`player_set_settings` 和 `build_player` 完成构建闭环；Player Template 必须匹配引擎。返回 output_directory 后执行产物的 `--validate-package`。长构建响应超时保留 request_id，通过同一 Client 恢复，禁止新请求盲重建。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。启动场景取 scenes 中首个启用项，1.0 忽略旧 entry_scene。保存后读 build_get_settings 的 entry_scene 核对。原生分辨率通过 player_set_settings.native_resolution 控制。
 
 
 ## 依据与入口
 
-基于 TomCat v0.6.0 / `c6e415d3`。路径相对引擎根目录：`Tools/TomCatCLI/src/TomCatCLI.cpp`、`Tools/TomCatCLI/README.zh-CN.md`、`PROJECT_SYSTEM.md`、`docs/PRODUCTION_ACCEPTANCE.md`。
+基于 TomCat v1.0.0。路径相对引擎根目录：`Tools/TomCatCLI/src/TomCatCLI.cpp`、`Tools/TomCatCLI/README.zh-CN.md`、`PROJECT_SYSTEM.md`、`docs/PRODUCTION_ACCEPTANCE.md`。
 
 ## 构建流程
 
@@ -36,9 +36,9 @@ description: 执行或诊断 TomCat 资源 Cook、Windows 独立 Player 构建�
 
 ## 格式与兼容性
 
-以 `TomCat/src/TomCat/Core/Version.h` 为版本真源。本基线只读写 Project v4、ProjectSettings v2、BuildSettings/PlayerSettings v1、Scene v11、Prefab v1、TCPAK v8、Save v1；必需项目设置缺失也会失败，组件 SchemaVersion 必须匹配当前描述符。
-旧版和未来格式均拒绝，项目/场景迁移器、迁移弹窗及 CLI `--migrate` 已删除。保留原输入，在项目副本上使用与原数据兼容的引擎处理；不声称 v0.6 提供自动迁移，也不通过只改版本号绕过校验。
-Managed API 当前为 5、原生模块 ABI 为 2。发布模板、托管库和模块要匹配实际引擎构建；旧文档示例中的 EngineBuildID 不能直接照抄。
+以 `TomCat/src/TomCat/Core/Version.h` 为版本真源。本基线只读写 Project v4、ProjectSettings v2、BuildSettings/PlayerSettings v1、Scene v11、Prefab v1、TCPAK v9、Save v1；必需项目设置缺失也会失败，组件 SchemaVersion 必须匹配当前描述符。
+旧版和未来格式均拒绝，项目/场景迁移器、迁移弹窗及 CLI `--migrate` 已删除。保留原输入，在项目副本上使用与原数据兼容的引擎处理；不要通过只改版本号绕过校验。
+Managed API v7，Player 模板 v2，原生模块 ABI v2。发布模板、托管库和模块要匹配实际引擎构建；旧文档示例中的 EngineBuildID 不能直接照抄。
 
 ## 验证与边界
 

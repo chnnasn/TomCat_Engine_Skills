@@ -9,13 +9,13 @@ description: 开发或排查 TomCat C# 项目脚本、托管依赖、编译诊�
 
 使用 `asset_write_text` 编写 .cs，`script_compile` 启动异步编译，轮询 `script_get_status` 的 current/building；失败读取 Console。编译成功后 `script_attach` 挂载并初始化元数据默认值。后续字段可通过 canonical archive 编辑，运行中用固定帧和属性断言验证行为。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。Managed API v7 要求同版托管程序集。异步打开工程时先等 project_open_pending 清除，检查 project_open_error，再请求编译。
 
 
 ## 依据与执行范围
 
-基于 TomCat v0.6.0 / `c6e415d3`。先区分引擎源码根目录与游戏项目根目录；使用其他版本先核对 API。
-引擎内按任务读取 `Managed/README.zh-CN.md`、`docs/CSHARP_DEPENDENCIES.md`、`docs/DEBUGGING_AND_PROFILING.md`；签名以 `Managed/TomCat.Managed/` 为准，编译行为以 `Editor/TomCatInut/src/Scripting/ScriptProjectCompiler.cpp` 为准。
+基于 TomCat v1.0.0。先区分引擎源码根目录与游戏项目根目录；使用其他版本先核对 API。
+引擎内按任务读取 `Managed/README.zh-CN.md`、`docs/CSHARP_DEPENDENCIES.md`、`docs/DEBUGGING_AND_PROFILING.md`；签名以 `Managed/TomCat.Managed/` 为准，编译行为以 `TomCatBuild/src/Scripting/ScriptProjectCompiler.cpp` 为准。
 
 ## 脚本与依赖
 

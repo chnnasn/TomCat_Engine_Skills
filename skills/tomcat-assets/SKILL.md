@@ -9,14 +9,14 @@ description: 处理 TomCat 资源导入、文件拖放、纹理压缩、音频�
 
 使用 `asset_list`、`asset_import`、`asset_validate`、`asset_set_import_settings`、`asset_move`、`asset_delete` 和文本资产接口。二进制源可先用文件工具写入项目 Assets，再导入；不要手写或覆盖 .tcmeta 身份。`asset_create_directory` 的父目录须存在；删除会拒绝仍被引用的资源。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。扩展版可用 asset_get_schema 查询可写格式、示例和校验级别。asset_check_text 预检草稿，替换文件仍需 expected_text。
 
 
 ## 依据与执行方式
 
-基于 TomCat v0.6.0 / `c6e415d3`。使用其他版本先核对实现；引擎根目录下的
+基于 TomCat v1.0.0。使用其他版本先核对实现；引擎根目录下的
 `Editor/TomCatInut/src/panels/ContentBrowserAssetInspector.inl`、
-`Editor/TomCatInut/src/panels/ContentBrowserPanel.cpp` 和 `docs/EDITOR_UX_REWORK.md` 是依据。
+`Editor/TomCatInut/src/panels/ContentBrowserPanel.cpp` 和 `docs/EDITOR_PANEL_INTERACTIONS.zh-CN.md` 是依据。
 格式与压缩另读 `PROJECT_SYSTEM.md`、`docs/P1_PRODUCTION.md` 和 `TomCat/src/TomCat/Asset/TextureArtifact.cpp`。
 有 UI 工具时从实际界面操作，否则给出步骤或基于源码处理明确的开发任务。不要把场景保存当成导入设置 Apply。
 

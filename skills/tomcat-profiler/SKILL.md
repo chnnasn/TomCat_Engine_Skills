@@ -9,12 +9,12 @@ description: 使用 TomCat Profiler 分析 CPU/GPU 帧耗时、Draws、资源内
 
 使用 `profiler_set_recording`、`profiler_get_frames`、`profiler_export` 采样与导出；自动化录制不依赖 Profiler 面板是否打开。`runtime_capture` 获取原生游戏画面。外部 C# 断点仍使用调试器；Console 日志不能代替采样数据。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。先以 graphics_get_capabilities 记录 backend、device、gpu_timestamps，再解释 GPU 采样。设备支持的样本上限不等于实际 MSAA 设置。
 
 
 ## 依据和执行范围
 
-基于 TomCat v0.6.0 / `c6e415d3`，先读引擎根目录 `docs/DEBUGGING_AND_PROFILING.md` 的相关章节；使用其他版本先核对实现。
+基于 TomCat v1.0.0，先读引擎根目录 `docs/DEBUGGING_AND_PROFILING.md` 的相关章节；使用其他版本先核对实现。
 若当前只有文件访问能力，可分析用户提供的 trace 或修改源码埋点，明确尚未采样的部分。
 
 ## 性能流程

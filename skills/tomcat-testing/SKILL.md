@@ -6,8 +6,9 @@ description: Run TomCat gameplay and UI automation with native keyboard, pointer
 # Native automation testing
 
 Requires an Editor implementing `automation_get_capabilities` and the workflow
-tools. The service merged in main `c6e415d3` (PR #27, v0.6.0). Earlier v0.6.0
-binaries may lack it; query the connected build rather than relying on its version.
+tools. Check the live tool list. After async project_open, poll editor_get_status
+until project_open_pending is false and inspect project_open_error. On 1.0 the
+first enabled scene starts the Player. Confirm it with build_get_settings.
 Use the installed MCP tools, `tomcat-skills`, or one Python `Client` instance.
 
 ## Complete workflow

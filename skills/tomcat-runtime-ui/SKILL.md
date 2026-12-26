@@ -7,14 +7,14 @@ description: 制作或调试 TomCat Canvas UI、虚拟列表、单行输入框�
 
 ## 原生自动化
 
-优先通过 `component_get_schema` 和组件工具创作 UI，复杂列表/事件配置使用 `scene_get_archive`/`scene_set_archive`。用 `runtime_start`、`runtime_get_ui`、`runtime_step` 和 `runtime_assert` 验证键鼠、滚轮、Unicode 文字；`runtime_capture` 返回游戏画面 PPM。布局中心与 pointer 都是左上角游戏像素坐标，避免使用桌面点击。
+优先通过 `ui_create_canvas`、`ui_create_widget`、`ui_configure_layout`、`ui_configure_theme`、`ui_inspect_layout` 与 `component_configure` 创作与检查 UI，复杂列表/事件配置使用 `scene_get_archive`/`scene_set_archive`。用 `runtime_start`、`runtime_get_ui`、`runtime_step` 和 `runtime_assert` 验证键鼠、滚轮、Unicode 文字；`runtime_capture` 与 `viewport_capture` 返回画面截图。布局中心与 pointer 都是左上角游戏像素坐标，避免使用桌面点击。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。地图控件先核对 TomCat.MapAnchor 的校准点，再检查 TomCat.UIMapView。固定帧输入使用游戏画面像素坐标。
 
 
 ## 依据与执行方式
 
-基于 TomCat v0.6.0 / `c6e415d3`。使用其他版本先核对实现；先按任务读取引擎根目录下的
+基于 TomCat v1.0.0。使用其他版本先核对实现；先按任务读取引擎根目录下的
 `docs/RUNTIME_UI_PRODUCT.zh-CN.md`、`Managed/TomCat.Managed/RuntimeUI.cs` 和
 `TomCat/src/TomCat/Scene/RuntimeUIComponentDescriptors.cpp`；以当前版本 C# 签名和属性描述为准。
 虚拟列表、IME、塑形和参数本地化另读 `docs/P1_PRODUCTION.md`、`Managed/TomCat.Managed/ComponentProxy.Generated.cs` 及 `Managed/TomCat.Managed/UIScrollView.Virtualization.cs`；旧 UI 产品文档没有覆盖这些新增能力。

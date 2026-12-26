@@ -9,12 +9,12 @@ description: 实现或排查 TomCat C# 异步场景加载、激活屏障、Addit
 
 使用 `build_set_scenes` 注册场景，再通过 `runtime_scene_load`、`runtime_scene_status`、`runtime_scene_activation`、`runtime_scene_unload`、`runtime_scene_cancel` 控制实际 SceneManager。确定性测试调用 `runtime_step` 推进激活，轮询需设超时；异步 IO 完成时间不保证固定帧数。
 
-原生自动化服务已随 PR #27 合并到 main `c6e415d3`（v0.6.0）；旧版 v0.6.0 发布包不一定包含服务，执行前查询 `automation_get_capabilities`。以下源码/界面术语用于理解引擎规则，不要求通过 Computer Use 执行。
+先查询 `automation_get_capabilities`，只使用已连接编辑器支持的工具。用 runtime_get_world 观察实例数和原点变化，配合 runtime_scene_status 区分激活队列与实例生命周期。
 
 
 ## 依据与入口
 
-基于 TomCat v0.6.0 / `c6e415d3`。使用其他版本先核对实现；路径相对引擎根目录：
+基于 TomCat v1.0.0。使用其他版本先核对实现；路径相对引擎根目录：
 `Managed/TomCat.Managed/SceneManager.cs` 是签名依据，`docs/SCENE_STREAMING.zh-CN.md` 说明生命周期和失败恢复。
 分帧加载以 `docs/P1_PRODUCTION.md` 和 `TomCat/src/TomCat/Scene/SceneManager.cpp` 为准，旧说明未覆盖新增阶段。
 这是项目 C# 开发与运行验证 Skill。MCP V1 无加载/卸载场景工具；不要把 scene_save 或 entity_create 当成加载接口。
