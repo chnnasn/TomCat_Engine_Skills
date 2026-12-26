@@ -55,6 +55,29 @@ def main():
         desc = next(item for item in call("entity_get", entity_id=entity)["components"] if item["name"] == "TomCat." + component)
         return next(item["value"] for item in desc["properties"] if item["name"] == prop)
 
+    live = set(call("automation_get_capabilities")["tools"])
+    extended = "asset_get_schema" in live
+    if extended:
+        assert call("graphics_get_capabilities")["backend"] in ("OpenGL", "Vulkan")
+        assert call("player_set_settings", native_resolution=False)["native_resolution"] is False
+        graph = call("asset_get_schema", extension=".tcvfx")["formats"][0]["template"]
+        assert call("asset_check_text", extension=".tcvfx", text=graph)["valid"]
+        handle = call("asset_write_text", path="AutomationVfx.tcvfx", text=graph)["handle"]
+        fails("asset_write_text", "ASSET_CHANGED", path="AutomationVfx.tcvfx", text=graph, expected_text="stale")
+        ground3d = call("entity_create", name="Walkable")["id"]
+        call("component_configure", entity_id=ground3d, component_id=components["TomCat.BoxCollider3D"]["id"],
+             add_if_missing=True, values={"Size":[8,0.5,8]})
+        result = call("navigation_find_path", start=[-2,0.5,0], end=[2,0.5,0])
+        assert result["status"] == "complete" and len(result["corners"]) >= 2, result
+        spline = call("entity_create", name="Line")["id"]
+        add(spline, "SplinePath")
+        call("spline_set_points", entity_id=spline, points=[[0,0,0],[5,0,0]])
+        assert call("spline_sample", entity_id=spline, distance=0)["point_count"] == 2
+        follower = call("entity_create", name="Moving")["id"]
+        call("component_configure", entity_id=follower, component_id=components["TomCat.SplineFollower"]["id"],
+             add_if_missing=True, values={"SplineEntity":spline, "Speed":1.0, "AutoMove":False})
+        print("PASS graphics, VFX document, optimistic asset conflict, navigation and spline", flush=True)
+
     old_version = call("editor_get_status")["scene_version"]
     created = client.call("entity_create", {"name": "AI 方块"})
     assert created["ok"], created
@@ -103,8 +126,18 @@ def main():
     call("editor_play")
     call("editor_pause")
     fails("entity_create", "EDIT_MODE_REQUIRED", name="runtime edit")
+    if extended:
+        call("editor_step")
+        call("runtime_spawn_vfx", handle=handle, position=[0,1,0], seed="55")
+        call("runtime_set_spline_following", entity_id=follower, enabled=True)
+        assert isinstance(call("runtime_get_actions")["players"], list)
+        assert "origin" in call("runtime_get_world")
+        hit = call("runtime_raycast_3d", origin=[0,3,0], direction=[0,-1,0], distance=10)
+        assert hit["hit"] and hit["entity_id"] == ground3d, hit
     for _ in range(150):
         call("editor_step")
+    if extended:
+        assert value(follower, "Transform", "Translation")[0] > 0
     position = value(cube, "Transform", "Translation")
     assert -0.5 < position[1] < 0.2, position  # half-height cube resting on floor
     call("editor_stop")
@@ -131,7 +164,15 @@ async def mcp_smoke(entity_id):
             await session.initialize()
             tools = await session.list_tools()
             from tomcat_skills.tools import BY_NAME
-            assert {tool.name for tool in tools.tools} == set(BY_NAME)
+            caps = await session.call_tool("automation_get_capabilities", {})
+            names = set(caps.structuredContent["data"]["tools"])
+            assert {tool.name for tool in tools.tools} == names & set(BY_NAME)
+            if "asset_get_schema" in names:
+                schema = await session.call_tool("asset_get_schema", {"extension": ".tcinput"})
+                assert schema.structuredContent["data"]["formats"][0]["template"]
+                check = await session.call_tool("asset_check_text", {"extension": ".tcinput",
+                    "text": schema.structuredContent["data"]["formats"][0]["template"]})
+                assert not check.isError and check.structuredContent["data"]["valid"]
             result = await session.call_tool("entity_get", {"entity_id": entity_id})
             assert not result.isError, result
             assert json.loads(result.content[0].text)["data"]["id"] == entity_id
