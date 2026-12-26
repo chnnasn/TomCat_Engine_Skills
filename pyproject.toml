@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tomcat-engine-skills"
-version = "0.1.0"
+version = "1.0.0"
 description = "Python client, MCP adapter and modular Agent Skills for TomCat Engine"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -26,6 +26,9 @@ Repository = "https://github.com/chnnasn/TomCat_Engine_Skills"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+tomcat_skills = ["catalog.json"]
+
 [tool.setuptools.data-files]
 "share/tomcat-engine-skills/skills/tomcat-editor" = ["skills/tomcat-editor/SKILL.md"]
 "share/tomcat-engine-skills/skills/tomcat-editor/references" = ["skills/tomcat-editor/references/physics2d.md"]
@@ -42,3 +45,19 @@ where = ["src"]
 "share/tomcat-engine-skills/skills/tomcat-save" = ["skills/tomcat-save/SKILL.md"]
 "share/tomcat-engine-skills/skills/tomcat-modules" = ["skills/tomcat-modules/SKILL.md"]
 "share/tomcat-engine-skills/skills/tomcat-testing" = ["skills/tomcat-testing/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-animation-3d" = ["skills/tomcat-animation-3d/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-timeline" = ["skills/tomcat-timeline/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-terrain" = ["skills/tomcat-terrain/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-open-world" = ["skills/tomcat-open-world/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-navigation" = ["skills/tomcat-navigation/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-ai" = ["skills/tomcat-ai/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-input" = ["skills/tomcat-input/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-physics3d" = ["skills/tomcat-physics3d/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-vfx" = ["skills/tomcat-vfx/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-shader-graph" = ["skills/tomcat-shader-graph/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-rendering" = ["skills/tomcat-rendering/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-audio" = ["skills/tomcat-audio/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-spline" = ["skills/tomcat-spline/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-data-assets" = ["skills/tomcat-data-assets/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-gameplay" = ["skills/tomcat-gameplay/SKILL.md"]
+"share/tomcat-engine-skills/skills/tomcat-web" = ["skills/tomcat-web/SKILL.md"]
