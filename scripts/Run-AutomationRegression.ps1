@@ -17,16 +17,10 @@ if (-not (Test-Path -LiteralPath $Python)) {
 }
 & $Python -c "import tomcat_skills, mcp"
 if ($LASTEXITCODE -ne 0) { throw "The selected Python must have tomcat-engine-skills[mcp] installed." }
+. (Join-Path $repositoryRoot "Scripts/CMakeTools.ps1")
+$editorDir = Get-TomCatTargetOutputDirectory -RepositoryRoot $repositoryRoot -Configuration Release -Target TomCatInut
 if (-not $SkipBuild) {
-    Push-Location $repositoryRoot
-    try {
-        & vendor/premake/bin/premake5.exe --file=Editor/premake5.lua vs2022
-        if ($LASTEXITCODE -ne 0) { throw "Premake failed" }
-        $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
-        $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-        & $msbuild Editor/Editor.sln -p:Configuration=Release -p:Platform=x64 -m -nologo -verbosity:minimal
-        if ($LASTEXITCODE -ne 0) { throw "Editor build failed" }
-    } finally { Pop-Location }
+    Invoke-TomCatCMakeBuild -RepositoryRoot $repositoryRoot -Configuration Release -Targets @('TomCatInut')
 }
 $testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("TomCat-Automation-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $testRoot | Out-Null
@@ -48,7 +42,7 @@ try {
     $env:TOMCAT_PROJECT = Join-Path $testRoot "Project.tcproj"
     $env:TOMCAT_AUTOMATION_WORKSPACE = $testRoot
     $env:PYTHONIOENCODING = 'utf-8'
-    $editor = Join-Path $repositoryRoot "Editor\bin\Release-windows-x86_64\TomCatInut\TomCatInut.exe"
+    $editor = Join-Path $editorDir "TomCatInut.exe"
     $editorProcess = Start-Process -FilePath $editor -ArgumentList ('"' + $env:TOMCAT_PROJECT + '"') `
         -WorkingDirectory (Split-Path -Parent $editor) -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $testRoot "editor.stdout.log") -RedirectStandardError (Join-Path $testRoot "editor.stderr.log")
