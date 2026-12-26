@@ -10,10 +10,9 @@ TomCat 编辑器的独立 **Python 客户端、MCP 服务与模块化 Agent Skil
     └── Python → Client ────────┴→ 编辑器本地 HTTP → 主线程 → 场景操作
 ```
 
-## 模块化 Skill（引擎 v0.6.0）
+## 模块化 Skills 与引擎兼容性
 
-已按引擎 main `c6e415d3357261c7f5a48d3221aefa6ac1212654`（v0.6.0，2026-10-06 合并 PR #27）核对。
-本次在原有 8 个 Skill 上更新操作依据，并增加脚本、构建、存档、原生模块，并提供原生测试，共 13 个可独立安装的模块：
+本包面向 TomCat 1.0，共 29 个可独立安装的模块。MCP 会查询当前编辑器，再列出两端共同支持的工具。
 
 | Skill | 使用场景 | 执行方式 |
 | --- | --- | --- |
@@ -30,14 +29,44 @@ TomCat 编辑器的独立 **Python 客户端、MCP 服务与模块化 Agent Skil
 | [tomcat-save](skills/tomcat-save/SKILL.md) | 游戏存档、原子写入、备份恢复、业务版本 | 隔离存档接口 / C# |
 | [tomcat-testing](skills/tomcat-testing/SKILL.md) | 固定帧输入、UI、断言、完整闭环 | 原生工具 / tomcat-test JSON 场景 |
 | [tomcat-modules](skills/tomcat-modules/SKILL.md) | 原生 SDK、模块注册、ABI 与 DLL 发布 | C++ 开发 / CLI |
+| [tomcat-animation-3d](skills/tomcat-animation-3d/SKILL.md) | 骨骼动画与蒙太奇 | 桌面自动化与引擎 API |
+| [tomcat-timeline](skills/tomcat-timeline/SKILL.md) | 时间轴和过场 | 桌面自动化与引擎 API |
+| [tomcat-terrain](skills/tomcat-terrain/SKILL.md) | 地形与碰撞 | 桌面自动化与引擎 API |
+| [tomcat-open-world](skills/tomcat-open-world/SKILL.md) | 开放世界与植被 | 桌面自动化与引擎 API |
+| [tomcat-navigation](skills/tomcat-navigation/SKILL.md) | 导航和跨区路径 | 桌面自动化与引擎 API |
+| [tomcat-ai](skills/tomcat-ai/SKILL.md) | 行为树与决策 | 桌面自动化与引擎 API |
+| [tomcat-input](skills/tomcat-input/SKILL.md) | 玩家输入与设备 | 桌面自动化与引擎 API |
+| [tomcat-physics3d](skills/tomcat-physics3d/SKILL.md) | 3D 物理与射线 | 桌面自动化与引擎 API |
+| [tomcat-vfx](skills/tomcat-vfx/SKILL.md) | 粒子图与特效 | 桌面自动化与引擎 API |
+| [tomcat-shader-graph](skills/tomcat-shader-graph/SKILL.md) | 着色器节点图 | 桌面自动化与引擎 API |
+| [tomcat-rendering](skills/tomcat-rendering/SKILL.md) | 渲染后端与性能 | 桌面自动化与引擎 API |
+| [tomcat-audio](skills/tomcat-audio/SKILL.md) | 声音图与事件 | 桌面自动化与引擎 API |
+| [tomcat-spline](skills/tomcat-spline/SKILL.md) | 样条与跟随 | 桌面自动化与引擎 API |
+| [tomcat-data-assets](skills/tomcat-data-assets/SKILL.md) | 数据资产 | 桌面自动化与引擎 API |
+| [tomcat-gameplay](skills/tomcat-gameplay/SKILL.md) | 游戏玩法联调 | 桌面自动化与引擎 API |
+| [tomcat-web](skills/tomcat-web/SKILL.md) | 浏览器与 WebAssembly | Web 构建脚本与 Chromium |
 
-**[上游 PR #27](https://github.com/chnnasn/TomCat_Engine/pull/27) 已合并，main 原生服务支持本客户端的 72 个工具。** 使用 `c6e415d3` 或兼容更新版本构建的 Editor。旧版 v0.6.0 发布包可能不含服务，使用前查询 `automation_get_capabilities`，不能仅凭版本号或本地 `list` 推断引擎能力。
+原版 `v1.0.0` 标签的编辑器提供 72 个工具；v1 扩展版提供 85 个工具；**原生自动化框架（Workflow v2）**已升级至 **205 个原生工具**，覆盖动态发现、统一组件反射、事务与原子批处理、异步任务管理、视口视觉反馈、自动诊断及全部 15 个引擎子系统模块。安装 Python 包不会替换引擎，请使用 `automation_get_capabilities` 或 `capability_list` 检查实际支持范围。
+
+MCP 服务支持三种工具暴露模式（通过 `--tool-mode` 或环境变量 `TOMCAT_MCP_TOOL_MODE` 指定）：
+- `core`：分模块动态发现模式，仅暴露 9 个核心入口（`engine_get_info`、`capability_list`、`tool_search`、`tool_get_schema`、`operation_execute`、`batch_execute`、`job_get_status`、`editor_get_status`、`automation_get_capabilities`），大幅降低上下文占用；连接旧版编辑器时自动回退。
+- `compat`：保留原有 85 个工具的兼容模式，不影响既有客户端。
+- `all`（默认）：暴露两端共同支持的全部原生工具。
+
+双仓库同步与兼容性校验：
+
+```powershell
+python scripts/sync_automation_tools.py --engine-root ../TomCat_Engine --export
+python scripts/sync_automation_tools.py --engine-root ../TomCat_Engine --check
+```
+
+扩展接口包括组件批量编辑、资产格式与模板发现、草稿预检、渲染能力、导航查询、地形采样、样条编辑和采样、玩家动作与世界状态、3D 射线、粒子试放和样条跟随。托管资产结构预检不包含实际游戏脚本加载，Web、硬件和编辑器专用烘焙步骤见各模块。
 
 结构化接口覆盖创建/打开项目、场景/组件/Prefab/Tilemap 创作、资源管理、异步 C# 编译、脚本挂载、固定帧输入测试、UI 查询、画面捕获、存档、性能采样、场景流式加载和 Player 构建。AI 通过 MCP/Python 与源码/构建工具即可完成流程，不需要 Computer Use。原生 DLL 编译、外部调试器与素材生成仍由各自工具负责。
 
 Web Editor 的 `tomcat.web.v1` RPC 是独立协议，不能直接连接本 Python HTTP 客户端。Windows ICU/IME、Web 浏览器宿主与移动纹理产物的支持范围也不能互相替代，各 Skill 按实际平台说明限制。
 
-v0.6.0 仅支持当前格式：Project v4、ProjectSettings v2、BuildSettings/PlayerSettings v1、Scene v11、Prefab v1、TCPAK v8、Save v1；注册组件版本必须与描述符一致。项目/场景迁移器及 CLI `--migrate` 已删除，不自动升级旧输入。原生模块 ABI 为 2，旧模块需按当前 SDK 重编译。版本真源为上游 [Version.h](https://github.com/chnnasn/TomCat_Engine/blob/c6e415d3357261c7f5a48d3221aefa6ac1212654/TomCat/src/TomCat/Core/Version.h)，详细格式规则见 [PROJECT_SYSTEM.md](https://github.com/chnnasn/TomCat_Engine/blob/c6e415d3357261c7f5a48d3221aefa6ac1212654/PROJECT_SYSTEM.md)。
+v1.0.0 仅支持当前格式：Project v4、ProjectSettings v2、BuildSettings/PlayerSettings v1、Scene v11、Prefab v1、TCPAK v9、Save v1；注册组件版本必须与描述符一致。项目/场景迁移器及 CLI `--migrate` 已删除，不自动升级旧输入。原生模块 ABI 为 2，旧模块需按当前 SDK 重编译。版本真源为上游 [Version.h](https://github.com/chnnasn/TomCat_Engine/blob/v1.0.0/TomCat/src/TomCat/Core/Version.h)，详细格式规则见 [PROJECT_SYSTEM.md](https://github.com/chnnasn/TomCat_Engine/blob/v1.0.0/PROJECT_SYSTEM.md)。
 
 每个 Skill 标明引擎源码相对路径、操作步骤、验证方式和功能限制。使用其他版本时重新核对对应实现；引擎源码根目录与游戏项目根目录应分别识别。缺少相应接口或工具链时，应说明未执行的部分。
 
@@ -140,7 +169,7 @@ schema = editor.call("component_get_schema")
 entities = editor.call("scene_get_tree", {"limit": 20})
 ```
 
-从 `skills/` 选择需要的模块，将各个 `tomcat-*` 完整目录复制到 Agent 支持的技能目录，可一次安装全部 13 个；不要只复制 SKILL.md。
+从 `skills/` 选择需要的模块，将各个 `tomcat-*` 完整目录复制到 Agent 支持的技能目录，可一次安装全部 29 个；不要只复制 SKILL.md。
 [tomcat-editor](skills/tomcat-editor/SKILL.md) 优先使用 MCP 工具；没有 MCP 时，其 `scripts/tomcat.py`
 可通过**已安装本包的 Python**执行。无需旧版的 `TOMCAT_AUTOMATION_HOME`。
 
@@ -150,17 +179,18 @@ wheel 安装也会把 Skill 文件放入 Python 环境下的
 
 ## 能力与兼容范围
 
-客户端提供 **72 个工具**，涵盖项目、场景、资源、脚本、运行时测试、各专项和构建。
-协议 envelope 保持 v1；实际可执行列表以 `automation_get_capabilities` 为准。
+客户端与 MCP 已升级为 **TomCat Engine 原生自动化框架（Workflow v2）**，由引擎自动导出并同步 **205 个原生工具**（80 个只读 / 125 个写操作），完整保留原有 **85 个 v1 工具** 兼容模式。协议 envelope 保持 v1；实际可执行列表以 `automation_get_capabilities` 或 `capability_list` 为准。
 
-64 位 ID 用十进制字符串传输。编辑操作由引擎校验、在场景副本中执行，再发布到主线程
-并接入撤销；停止运行会恢复编辑状态。协议通过 `protocol_version=1` 检查兼容性，
-组件名称、ID 与可写字段以连接中的 Editor 返回的 Schema 为准。
+核心架构与高级能力：
+- **分模块动态发现**：通过 `tomcat-mcp --tool-mode core`（或 `TOMCAT_MCP_TOOL_MODE=core`）仅暴露 9 个核心工具，按需调用 `tool_search(module=...)`、`tool_get_schema` 与 `operation_execute` 降低上下文消耗；`--tool-mode compat` 保留 85 工具兼容模式；`--tool-mode all`（默认）暴露全部共同支持的工具。
+- **统一组件反射**：`component_list`、`component_describe` 与按稳定名称配置（`component_configure` 支持直接传 `"component": "TomCat.Rigidbody3D"`、`add_if_missing: true`）。
+- **显式事务与原子批处理**：`transaction_begin` / `transaction_commit` / `transaction_rollback` 与 `batch_execute`（单次支持最多 1000 步、支持 `$step_id.id` / `$prev.id` 引用链、出错整体回滚、成功合并为单条 Undo 记录）。
+- **异步任务管理**：`job_list`、`job_get_status`、`job_get_progress`、`job_get_result`、`job_cancel`、`job_get_logs`，覆盖 HLOD 烘焙、导航网格烘焙、C# 编译、光照贴图与 Player 构建等耗时操作。
+- **视口视觉反馈与编辑器控制**：`viewport_capture`（Scene/Game PNG/PPM）、`viewport_capture_depth`、`viewport_capture_normals`、`viewport_focus_entity`、`viewport_set_camera`、`viewport_pick_entity`、`viewport_get_visibility` 与选区/可见性/Gizmo/面板控制。
+- **自动诊断校验**：`project_validate`、`scene_validate`、`asset_find_missing`、`asset_find_references`、`script_get_diagnostics`、`physics_validate`、`navigation_validate`、`rendering_validate`、`performance_analyze`。
+- **15 个引擎子系统原生接口**：地形、开放世界（分区/植被/HLOD/PCG）、骨骼动画（Avatar/IK/Montage/Animator3D）、Timeline、导航、AI 行为树与黑板、输入动作、3D 物理、粒子/VFX、Shader Graph、音频与混音、渲染与灯光、UI 画布与控件、数据资产与编辑器控制。
 
-`runtime_capture` 返回原生游戏画面文件，资源、脚本和构建均有原生接口。
-多次工具调用不构成一个事务；本仓库不内置独立 Agent。
-未保存过的场景使用 `scene_save_as`，无需文件对话框。
-详细请求约定、错误与重试语义见 [协议说明](docs/protocol.md)。
+64 位 ID 用十进制字符串传输。编辑操作由引擎校验、在场景副本中执行，再发布到主线程并接入撤销；停止运行会恢复编辑状态。未保存过的场景使用 `scene_save_as`，无需文件对话框。详细请求约定、错误与重试语义见 [协议说明](docs/protocol.md)。
 
 ## 测试
 
@@ -171,7 +201,7 @@ wheel 安装也会把 Skill 文件放入 Python 环境下的
 ```
 
 真实编辑器与 MCP 集成测试需指定已包含原生 Automation API 的引擎检出，目录无需相邻。
-上述已合并 main 基线已包含协议；使用该版本或兼容更新版本构建的 Editor，再执行：
+完整测试需要扩展后的编辑器源码、CMake 和 .NET 10。
 
 ```powershell
 & scripts/Run-AutomationRegression.ps1 -EngineRoot E:/Github/TomCat_Engine
@@ -182,15 +212,36 @@ wheel 安装也会把 Skill 文件放入 Python 环境下的
 验证编辑、撤销、请求去重、物理步进及 MCP stdio，最后只关闭自己启动的进程。
 日志和临时项目保留用于诊断，原示例不会被修改。
 
+### 通过 MCP 完成打包回归
+
+该测试从已打开的临时工程新建第二个工程。编辑、编译、输入、断言、打包和异步切换均通过 MCP stdio。最后在本地运行产物的 `--validate-package`。需要同版 Release Player 模板。
+
+```powershell
+$engine = "E:/Github/TomCat_Engine"
+& "$engine/Scripts/Build-PlayerTemplate.ps1" -Build
+& ./scripts/Run-AutomationRegression.ps1 -EngineRoot $engine -Scenario ./tests/workflow_live.py
+```
+
+### 原生自动化框架端到端回归（15 模块全流程）
+
+直接启动已编译的 `TomCatInut.exe`，端到端验证动态发现、组件反射、事务回滚、76 步村庄原子批处理、地形/开放世界/异步 HLOD/渲染/物理/导航/AI/输入/Timeline/VFX/Shader Graph/音频/UI/数据资产、RGB+深度+法线视口截图及 8 项自动诊断：
+
+```powershell
+$env:PYTHONPATH = 'src'
+python tests/test_live_framework.py E:/Github/TomCat_Engine/build/windows/bin/Release/TomCatInut/TomCatInut.exe
+```
+
+设置 `TOMCAT_ENGINE_ROOT` 为引擎源码根目录后，单元测试还会比对 `docs/AutomationTools.json` 与本仓库 `src/tomcat_skills/catalog.json` 中的全部工具、参数与读写标记；CI 也可直接运行 `python scripts/sync_automation_tools.py --engine-root $engine --check` 校验双仓库一致性及全部 Skill 工具引用。
+
 ## 目录
 
 ```text
-src/tomcat_skills/       Python 包、CLI 与 MCP 服务
-skills/tomcat-*/         13 个可独立复制安装的 Agent Skills
-tests/                  客户端与真实 Editor 测试
-scripts/                跨仓库回归入口
-docs/                   协议与行为约定
-pyproject.toml          包元数据、依赖和命令入口
+src/tomcat_skills/       Python 包、CLI、MCP 服务与同步后的 catalog.json
+skills/tomcat-*/         29 个可独立复制安装的 Agent Skills
+tests/                   客户端、框架兼容与真实 Editor 端到端测试
+scripts/                 跨仓库回归与双仓库 Schema 自动同步脚本
+docs/                    协议与行为约定
+pyproject.toml           包元数据、依赖和命令入口
 ```
 
 ## 自动化闭环与 JSON 测试

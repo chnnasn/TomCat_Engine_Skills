@@ -59,14 +59,17 @@ file-and-scene history handling.
 ## Workflow extension
 
 `automation_get_capabilities` advertises supported tool names and workflow version.
-The envelope remains version 1. Current client catalog: 72 tools. The native
-service merged into main at c6e415d3 (PR #27, v0.6.0). Build that revision or a
-compatible newer Editor; older v0.6.0 release binaries may lack the service.
+The v1 envelope is unchanged. The client supports 85 tools, including the 72 in the
+original engine v1.0.0 tag. Query live capabilities before extended calls. The
+updated service also returns product_version, engine_build, managed_api, tcpak
+and features. The original tag exposes project_open_pending but lacks features.
+Use the first enabled build scene for startup on 1.0. Earlier servers require
+entry_scene. player_set_settings supports native_resolution on 1.0.
 
 Project creation/open requires `TOMCAT_AUTOMATION_WORKSPACE` at Editor launch.
 Their `path` is workspace-relative and cannot traverse outside it. A new Editor
 may have no project: explicitly configure `project: ""` to bind to that state.
-A successful `project_create`/`project_open` rebinds the same client to its returned
+For async project_open wait for project_open_pending=false, check project_open_error and confirm the target in editor_get_status. A completed switch rebinds the client to its returned
 absolute project path. Old writes remain tied to their original project/session.
 
 Asset paths are relative to Assets. Existing source replacement requires exact
@@ -110,3 +113,34 @@ Separate CLI processes do not share the retry cache.
 
 Queued requests that have not started are cancelled on server timeout/shutdown.
 An already-dispatched request can complete after the client times out.
+
+## Native Automation Framework (Workflow v2)
+
+The protocol envelope remains v1 while `automation_get_capabilities` now advertises
+`workflow_version: 2`, 205 native tools, and capability flags (`automation.discovery`,
+`automation.transactions`, `automation.batch`, `automation.jobs`, `automation.viewport`,
+`automation.diagnostics`, `component.by_name`). HTTP request body limit is 4 MiB to
+accommodate large atomic batches.
+
+### Tool exposure modes (`--tool-mode` / `TOMCAT_MCP_TOOL_MODE`)
+
+- `core`: Exposes the compact 9-tool dynamic discovery set (`engine_get_info`,
+  `capability_list`, `tool_search`, `tool_get_schema`, `operation_execute`,
+  `batch_execute`, `job_get_status`, `editor_get_status`, `automation_get_capabilities`).
+  Use `tool_search(module=...)` to discover module interfaces and invoke them through
+  `operation_execute` or `batch_execute`. Automatically falls back on legacy v1 Editors.
+- `compat`: Exposes only the original 85 v1 tools for strict legacy client compatibility.
+- `all` (default): Exposes all mutually supported tools from the synced catalog.
+
+### Dual-repository synchronization
+
+`src/tomcat_skills/catalog.json` is synchronized directly from
+`TomCat_Engine/docs/AutomationTools.json` via:
+
+```powershell
+python scripts/sync_automation_tools.py --engine-root ../TomCat_Engine --export
+python scripts/sync_automation_tools.py --engine-root ../TomCat_Engine --check
+```
+
+The `--check` mode verifies catalog parity, 85-tool backward compatibility, schema
+envelope invariants, and Skill tool references.
