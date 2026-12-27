@@ -14,7 +14,7 @@ description: 开发或排查 TomCat C# 项目脚本、托管依赖、编译诊�
 
 ## 依据与执行范围
 
-基于 TomCat v1.0.0。先区分引擎源码根目录与游戏项目根目录；使用其他版本先核对 API。
+基于 TomCat v1.1.0。先区分引擎源码根目录与游戏项目根目录；使用其他版本先核对 API。
 引擎内按任务读取 `Managed/README.zh-CN.md`、`docs/CSHARP_DEPENDENCIES.md`、`docs/DEBUGGING_AND_PROFILING.md`；签名以 `Managed/TomCat.Managed/` 为准，编译行为以 `TomCatBuild/src/Scripting/ScriptProjectCompiler.cpp` 为准。
 
 ## 脚本与依赖

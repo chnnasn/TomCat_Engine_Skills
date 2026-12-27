@@ -14,7 +14,7 @@ Clip/Controller 可用 `asset_write_text` 写 canonical codec 文档，再 `asse
 
 ## 依据与能力
 
-基于 TomCat v1.0.0。使用其他版本先核对实现；按需读取引擎根目录：
+基于 TomCat v1.1.0。使用其他版本先核对实现；按需读取引擎根目录：
 `Editor/TomCatInut/src/panels/SceneAuthoringEditorsPanel.cpp`（DrawAnimatorControllerAssetEditor、动画预览和图编辑），
 `Editor/TomCatInut/src/panels/ContentBrowserPanel.cpp`（资源创建），
 `TomCat/src/TomCat/Scene/SpriteAnimation.h` 和 `TomCat/src/TomCat/Scene/SpriteAnimatorAuthoring.h`（数据与命名规则）。

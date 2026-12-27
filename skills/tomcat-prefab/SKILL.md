@@ -14,7 +14,7 @@ description: 处理 TomCat 关联 Prefab、实例覆盖、逐属性 Apply/Revert
 
 ## 使用范围与依据
 
-基于 TomCat v1.0.0。以下路径相对用户的引擎源码根目录；使用不同版本时先核对实现。
+基于 TomCat v1.1.0。以下路径相对用户的引擎源码根目录；使用不同版本时先核对实现。
 读取 `docs/PREFAB_WORKFLOW.zh-CN.md` 了解合并语义，再读取 `docs/EDITOR_PANEL_INTERACTIONS.zh-CN.md` 和
 `Editor/TomCatInut/src/panels/SceneInspectorPanel.cpp` 中 `Apply property` / `Revert property`。
 旧 Prefab 文档所说“尚无逐字段面板”已被后续 Inspector 实现更新。

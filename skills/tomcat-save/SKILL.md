@@ -14,7 +14,7 @@ description: 实现或排查 TomCat 游戏存档槽、读写状态、备份恢�
 
 ## 依据与执行范围
 
-基于 TomCat v1.0.0。先识别游戏项目；使用其他版本先核对引擎内 `Managed/TomCat.Managed/SaveData.cs`、`TomCat/src/TomCat/Save/SaveDataStore.cpp` 和 `PROJECT_SYSTEM.md`。
+基于 TomCat v1.1.0。先识别游戏项目；使用其他版本先核对引擎内 `Managed/TomCat.Managed/SaveData.cs`、`TomCat/src/TomCat/Save/SaveDataStore.cpp` 和 `PROJECT_SYSTEM.md`。
 通过游戏 C# 与运行验证实施。MCP V1 的 scene_save 保存创作场景，不是游戏存档接口；没有 Play/Player 环境时只交付实现与待验证项。
 
 ## 数据与调用

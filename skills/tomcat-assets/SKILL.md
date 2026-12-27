@@ -14,7 +14,7 @@ description: 处理 TomCat 资源导入、文件拖放、纹理压缩、音频�
 
 ## 依据与执行方式
 
-基于 TomCat v1.0.0。使用其他版本先核对实现；引擎根目录下的
+基于 TomCat v1.1.0。使用其他版本先核对实现；引擎根目录下的
 `Editor/TomCatInut/src/panels/ContentBrowserAssetInspector.inl`、
 `Editor/TomCatInut/src/panels/ContentBrowserPanel.cpp` 和 `docs/EDITOR_PANEL_INTERACTIONS.zh-CN.md` 是依据。
 格式与压缩另读 `PROJECT_SYSTEM.md`、`docs/P1_PRODUCTION.md` 和 `TomCat/src/TomCat/Asset/TextureArtifact.cpp`。

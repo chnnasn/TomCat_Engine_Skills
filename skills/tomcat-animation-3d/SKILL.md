@@ -7,7 +7,7 @@ description: 配置 TomCat 3D 角色动画、骨骼重定向、Montage 和移动
 
 先用 `automation_get_capabilities` 核对本次连接支持的工具。 资产路径相对 Assets，改写前用 `asset_read_text` 获取原文作为 `expected_text`。
 
-1. 核对模型的 Skeleton 和 SkeletalClip 子资产。`.tcmontage` 的 Segment 要引用剪辑子句柄，不能用模型句柄替代。时间轴每秒 60000 ticks，片段裁剪后再计算 section 起点。
+1. 先用 `asset_import` 注册模型，再用 `asset_validate` 完成导入，从返回的 sub_assets 中选择 Skeleton 和 SkeletalClip。`.tcmontage` 的 Segment 要引用剪辑子句柄，不能用模型句柄替代。时间轴每秒 60000 ticks，片段裁剪后再计算 section 起点。
 
 2. 用 `asset_check_text` 校验已有剪辑生成的文档。通过 `component_configure` 设置 `TomCat.Animator3D` 的 `Playing`、`Loop`、`Speed`，先回读 AvatarMapping 再调整重定向。
 

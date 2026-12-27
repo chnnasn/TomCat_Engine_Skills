@@ -13,7 +13,7 @@ class ConnectionConfigTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
-        self.home = Path(self.directory.name)
+        self.home = Path(self.directory.name).resolve()
         environment = patch.dict(os.environ, {}, clear=True)
         environment.start()
         self.addCleanup(environment.stop)

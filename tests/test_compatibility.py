@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from tomcat_skills.client import Client, AutomationError
-from tomcat_skills.tools import BY_NAME, READ_ONLY, TOOLS
+from tomcat_skills.tools import BY_NAME, LEGACY_V1_NAMES, READ_ONLY, TOOLS
 
 
 class Editor(Client):
@@ -47,6 +47,23 @@ class CompatibilityTests(unittest.TestCase):
         limited = Editor()
         limited.info["features"] = ["project_open.async"]
         self.assertNotIn("native_resolution", catalog(limited)["player_set_settings"]["properties"])
+
+    def test_tagged_1_0_catalog_in_every_mode(self):
+        extensions = {
+            "asset_get_schema", "asset_check_text", "graphics_get_capabilities",
+            "navigation_find_path", "spline_sample", "terrain_sample", "runtime_get_actions",
+            "runtime_get_world", "runtime_raycast_3d", "runtime_spawn_vfx",
+            "runtime_set_spline_following", "spline_set_points", "component_configure",
+        }
+        tagged = LEGACY_V1_NAMES - extensions
+        self.assertEqual(len(tagged), 72)
+        for mode in ("all", "compat", "core"):
+            editor = Editor()
+            editor.info["tools"] = sorted(tagged)
+            tools = {t["name"]: t["inputSchema"] for t in editor.available_tools(mode)}
+            self.assertEqual(set(tools), tagged)
+            self.assertNotIn("component", tools["component_set"]["properties"])
+            self.assertTrue({"component_id", "property_id"} <= set(tools["component_set"]["required"]))
 
     def test_async_open_rebinds_only_after_completion(self):
         editor = Editor()

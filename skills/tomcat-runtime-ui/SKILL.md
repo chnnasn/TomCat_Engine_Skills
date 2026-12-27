@@ -14,7 +14,7 @@ description: 制作或调试 TomCat Canvas UI、虚拟列表、单行输入框�
 
 ## 依据与执行方式
 
-基于 TomCat v1.0.0。使用其他版本先核对实现；先按任务读取引擎根目录下的
+基于 TomCat v1.1.0。使用其他版本先核对实现；先按任务读取引擎根目录下的
 `docs/RUNTIME_UI_PRODUCT.zh-CN.md`、`Managed/TomCat.Managed/RuntimeUI.cs` 和
 `TomCat/src/TomCat/Scene/RuntimeUIComponentDescriptors.cpp`；以当前版本 C# 签名和属性描述为准。
 虚拟列表、IME、塑形和参数本地化另读 `docs/P1_PRODUCTION.md`、`Managed/TomCat.Managed/ComponentProxy.Generated.cs` 及 `Managed/TomCat.Managed/UIScrollView.Virtualization.cs`；旧 UI 产品文档没有覆盖这些新增能力。

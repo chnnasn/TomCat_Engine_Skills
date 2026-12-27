@@ -12,7 +12,7 @@ TomCat 编辑器的独立 **Python 客户端、MCP 服务与模块化 Agent Skil
 
 ## 模块化 Skills 与引擎兼容性
 
-本包面向 TomCat 1.0，共 29 个可独立安装的模块。MCP 会查询当前编辑器，再列出两端共同支持的工具。
+本包面向 TomCat 1.1，兼容 1.0，共 29 个可独立安装的模块。MCP 会查询当前编辑器，再列出两端共同支持的工具。
 
 | Skill | 使用场景 | 执行方式 |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ python scripts/sync_automation_tools.py --engine-root ../TomCat_Engine --check
 
 Web Editor 的 `tomcat.web.v1` RPC 是独立协议，不能直接连接本 Python HTTP 客户端。Windows ICU/IME、Web 浏览器宿主与移动纹理产物的支持范围也不能互相替代，各 Skill 按实际平台说明限制。
 
-v1.0.0 仅支持当前格式：Project v4、ProjectSettings v2、BuildSettings/PlayerSettings v1、Scene v11、Prefab v1、TCPAK v9、Save v1；注册组件版本必须与描述符一致。项目/场景迁移器及 CLI `--migrate` 已删除，不自动升级旧输入。原生模块 ABI 为 2，旧模块需按当前 SDK 重编译。版本真源为上游 [Version.h](https://github.com/chnnasn/TomCat_Engine/blob/v1.0.0/TomCat/src/TomCat/Core/Version.h)，详细格式规则见 [PROJECT_SYSTEM.md](https://github.com/chnnasn/TomCat_Engine/blob/v1.0.0/PROJECT_SYSTEM.md)。
+v1.1.0 仅支持当前格式：Project v4、ProjectSettings v2、BuildSettings/PlayerSettings v1、Scene v11、Prefab v1、TCPAK v9、Save v1；注册组件版本必须与描述符一致。项目/场景迁移器及 CLI `--migrate` 已删除，不自动升级旧输入。原生模块 ABI 为 2，旧模块需按当前 SDK 重编译。版本真源为上游 [Version.h](https://github.com/chnnasn/TomCat_Engine/blob/v1.1.0/TomCat/src/TomCat/Core/Version.h)，详细格式规则见 [PROJECT_SYSTEM.md](https://github.com/chnnasn/TomCat_Engine/blob/v1.1.0/PROJECT_SYSTEM.md)。
 
 每个 Skill 标明引擎源码相对路径、操作步骤、验证方式和功能限制。使用其他版本时重新核对对应实现；引擎源码根目录与游戏项目根目录应分别识别。缺少相应接口或工具链时，应说明未执行的部分。
 
@@ -262,3 +262,17 @@ pyproject.toml           包元数据、依赖和命令入口
 JSON 报告保存在输出的临时目录 `scenario-report.json`。`-Scenario` 支持 JSON 或 Python 测试脚本；省略时运行默认 MCP 联调。直接用 `tomcat-test` 连接现有 Editor 时，先准备已保存且列入 Build Settings 的场景，并确认处于 Edit 状态。
 
 上游独立回归入口为 `Scripts/Run-AutomationRegression.ps1`，覆盖从空编辑器创建项目到验证 Player 包；本仓库 `scripts/Run-AutomationRegression.ps1` 另验证 Python/MCP 适配层。所有测试都使用独立临时项目。
+
+
+### 逐项验证 205 个 MCP 工具
+
+在 Windows 上准备同版本 Release 编辑器、Player 模板和 TestModule 测试 DLL。在本仓库安装带 MCP 依赖的 wheel 后运行以下命令。
+
+```powershell
+$env:TOMCAT_ENGINE_ROOT = (Resolve-Path ../TomCat_Engine).Path
+cmake --build "$env:TOMCAT_ENGINE_ROOT/build/windows" --config Release --target TomCatInut TestModule
+& "$env:TOMCAT_ENGINE_ROOT/Scripts/Build-PlayerTemplate.ps1" -Build -Configuration Release -Destination "$env:TOMCAT_ENGINE_ROOT/build/windows/bin/Release/TomCatInut/Packages/PlayerTemplates/win-x64"
+./scripts/Run-AutomationRegression.ps1 -EngineRoot $env:TOMCAT_ENGINE_ROOT -SkipBuild -Scenario ./tests/coverage_live.py
+```
+
+测试通过已安装的 MCP stdio 服务在隔离项目中运行，每个工具至少成功调用一次才算覆盖。临时项目中的 `coverage.json` 列出成功和缺失的工具。测试包含静音音频预览、原生模块调用、运行时查询和 Player 包校验。覆盖数按工具名去重，不能推断所有参数组合或设备均已验证。

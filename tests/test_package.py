@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import unittest
 
@@ -25,7 +26,7 @@ class InstalledPackageTests(unittest.TestCase):
         self.run_catalog([sys.executable, "-m", "tomcat_skills", "list"])
 
     def test_installed_console_entry(self):
-        executable = Path(sys.executable).with_name("tomcat-skills.exe" if os.name == "nt" else "tomcat-skills")
+        executable = Path(sysconfig.get_path("scripts")) / ("tomcat-skills.exe" if os.name == "nt" else "tomcat-skills")
         self.run_catalog([str(executable), "list"])
 
     def test_all_skill_resources_are_installed(self):

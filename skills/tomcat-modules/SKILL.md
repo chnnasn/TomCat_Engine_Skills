@@ -14,13 +14,13 @@ description: 开发或排查 TomCat 原生 C++ 模块的 SDK 注册、清单、�
 
 ## 依据与执行范围
 
-基于 TomCat v1.0.0。先识别引擎源码、SDK、宿主构建和目标游戏项目。
+基于 TomCat v1.1.0。先识别引擎源码、SDK、宿主构建和目标游戏项目。
 按任务读取引擎 `TomCat/src/TomCat/Module/ModuleSdk.h`、`ModuleSystem.cpp`（同目录）、`TomCat/src/TomCat/Core/Version.h`、`docs/MODULE_PUBLISHING.md` 和 `PROJECT_SYSTEM.md`；可参考 `Tests/TestModule/src/TestModule.cpp`。
 
 ## ABI 与注册
 
 当前模块 ABI 为 2，清单 ModuleVersion 仍为 1。组件迁移回调已删除并改变描述符布局，旧 DLL 必须使用当前 SDK 重编译；结构名 ModuleHostApiV1/ModuleContextV1 不表示 ABI 仍为 1。
-模块需使用相同引擎头文件、MSVC 工具链及 entt/yaml-cpp 版本。读取实际 `Version::EngineBuildID`，本基线为 `TomCat-1.0.0`；旧文档中的 0.4/0.5 示例值不能沿用。
+模块需使用相同引擎头文件、MSVC 工具链及 entt/yaml-cpp 版本。读取实际 `Version::EngineBuildID`，本基线为 `TomCat-1.1.0`；旧文档中的 0.4/0.5 示例值不能沿用。
 DLL 导出 `TomCatModuleMain`，使用 SDK 的签名与调用约定。注册前检查 host/context 的 Version 与 Size；访问追加字段先确认 Size。
 在主线程入口注册组件、导入器或编辑器命令；组件 TypeId/StableName 必须唯一，ProviderId 使用 context 提供的模块身份。宿主拥有传入数据，不释放宿主字符串，不把宿主指针保留到回调之外。
 按 `context->Host` 区分 Editor/Tool/Player。Player 仅支持组件注册，导入器与编辑器命令返回 ModuleStatusUnavailable，应跳过这些注册，不让编辑器专用能力阻止游戏启动。
@@ -34,7 +34,7 @@ ModuleVersion: 1
 Name: Weather
 DisplayName: Weather Module
 Version: 1.0.0
-EngineBuildID: TomCat-1.0.0
+EngineBuildID: TomCat-1.1.0
 Library: lib/Weather.dll
 Enabled: true
 Runtime: true

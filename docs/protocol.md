@@ -59,7 +59,7 @@ file-and-scene history handling.
 ## Workflow extension
 
 `automation_get_capabilities` advertises supported tool names and workflow version.
-The v1 envelope is unchanged. The client supports 85 tools, including the 72 in the
+The v1 envelope is unchanged. The 1.1 client supports 205 tools, including the 72 in the
 original engine v1.0.0 tag. Query live capabilities before extended calls. The
 updated service also returns product_version, engine_build, managed_api, tcpak
 and features. The original tag exposes project_open_pending but lacks features.

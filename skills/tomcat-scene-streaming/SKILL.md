@@ -14,7 +14,7 @@ description: 实现或排查 TomCat C# 异步场景加载、激活屏障、Addit
 
 ## 依据与入口
 
-基于 TomCat v1.0.0。使用其他版本先核对实现；路径相对引擎根目录：
+基于 TomCat v1.1.0。使用其他版本先核对实现；路径相对引擎根目录：
 `Managed/TomCat.Managed/SceneManager.cs` 是签名依据，`docs/SCENE_STREAMING.zh-CN.md` 说明生命周期和失败恢复。
 分帧加载以 `docs/P1_PRODUCTION.md` 和 `TomCat/src/TomCat/Scene/SceneManager.cpp` 为准，旧说明未覆盖新增阶段。
 这是项目 C# 开发与运行验证 Skill。MCP V1 无加载/卸载场景工具；不要把 scene_save 或 entity_create 当成加载接口。

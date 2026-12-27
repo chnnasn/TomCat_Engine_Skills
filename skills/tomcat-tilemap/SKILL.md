@@ -14,7 +14,7 @@ description: 编辑或排查 TomCat Tilemap2D、Grid 与 Tile Palette，进行�
 
 ## 依据与执行范围
 
-基于 TomCat v1.0.0。使用其他版本先核对实现；引擎根目录下
+基于 TomCat v1.1.0。使用其他版本先核对实现；引擎根目录下
 `Editor/TomCatInut/src/panels/SceneAuthoringEditorsPanel.cpp` 的 Tile Palette、
 `Editor/TomCatInut/src/panels/SceneInspectorPanel.cpp` 的 Tilemap2D Inspector 和 Grid 布局，
 以及 `Editor/TomCatInut/src/panels/ContentBrowserPanel.cpp` 的 TilePalette 资源创建是入口。

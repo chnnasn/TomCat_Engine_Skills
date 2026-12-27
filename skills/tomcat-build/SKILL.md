@@ -14,7 +14,7 @@ description: 执行或诊断 TomCat 资源 Cook、Windows 独立 Player 构建�
 
 ## 依据与入口
 
-基于 TomCat v1.0.0。路径相对引擎根目录：`Tools/TomCatCLI/src/TomCatCLI.cpp`、`Tools/TomCatCLI/README.zh-CN.md`、`PROJECT_SYSTEM.md`、`docs/PRODUCTION_ACCEPTANCE.md`。
+基于 TomCat v1.1.0。路径相对引擎根目录：`Tools/TomCatCLI/src/TomCatCLI.cpp`、`Tools/TomCatCLI/README.zh-CN.md`、`PROJECT_SYSTEM.md`、`docs/PRODUCTION_ACCEPTANCE.md`。
 
 ## 构建流程
 

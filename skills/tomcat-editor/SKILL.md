@@ -81,7 +81,7 @@ The workflow catalog adds native project, asset, script, build and specialist
 operations. Module-provider components may have different write support; query
 the connected Editor schema. See tomcat-testing for deterministic input scenarios.
 
-The v1.0.0 engine accepts current formats only: Project v4, Scene v11, Prefab v1
+The v1.1.0 engine accepts current formats only: Project v4, Scene v11, Prefab v1
 and TCPAK v9; registered component schema versions must match their descriptors.
 Project/scene migration tools and CLI `--migrate` were removed. Inspect current
 `TomCat/src/TomCat/Core/Version.h` and `PROJECT_SYSTEM.md` in the engine checkout

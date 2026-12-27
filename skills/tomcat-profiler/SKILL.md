@@ -14,7 +14,7 @@ description: 使用 TomCat Profiler 分析 CPU/GPU 帧耗时、Draws、资源内
 
 ## 依据和执行范围
 
-基于 TomCat v1.0.0，先读引擎根目录 `docs/DEBUGGING_AND_PROFILING.md` 的相关章节；使用其他版本先核对实现。
+基于 TomCat v1.1.0，先读引擎根目录 `docs/DEBUGGING_AND_PROFILING.md` 的相关章节；使用其他版本先核对实现。
 若当前只有文件访问能力，可分析用户提供的 trace 或修改源码埋点，明确尚未采样的部分。
 
 ## 性能流程
